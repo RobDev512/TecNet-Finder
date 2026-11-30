@@ -30,9 +30,9 @@
     },
     {
       title: "Configuración y mantenimiento",
-      subtitle: "Preferencias, registros e idiomas de la interfaz",
+      subtitle: "Actualizaciones, preferencias y mantenimiento",
       content: `
-        <div class="tnf-mock-settings"><aside>Ventana y apariencia<br>Editor<br>Resultados y navegación<br>Asistencia de IA<br><b>Datos y preferencias</b></aside><div><strong>Datos y preferencias</strong><p>Administra la configuración personal de TecNet Finder.</p><div class="tnf-mock-setting-card">Restaurar valores predeterminados<br><small>Con respaldo previo y confirmación</small></div><div class="tnf-mock-setting-card">Exportar / importar preferencias<br><small>Archivos JSON locales y validación</small></div></div></div>
+        <div class="tnf-mock-settings"><aside>Ventana y apariencia<br>Editor<br>Resultados y navegación<br>Asistencia de IA<br>Datos y preferencias<br><b>Actualizaciones</b></aside><div><strong>Actualizaciones</strong><p>Consulta la versión instalada y las novedades disponibles.</p><div class="tnf-mock-setting-card">Buscar actualizaciones<br><small>Versión instalada: v1.3.1</small></div><div class="tnf-mock-setting-card">Buscar al iniciar<br><small>Descarga verificada y confirmación antes de instalar</small></div></div></div>
       `,
     },
   ];
@@ -88,7 +88,7 @@
       <div class="tnf-showcase-intro">
         <span class="section-kicker">Vista previa de escritorio</span>
         <h2>Explora TecNet Finder</h2>
-        <p>Conoce la interfaz de TecNet Finder v1.3.0 y prueba una demostración educativa de VLSM en el navegador, sin instalar la aplicación de escritorio.</p>
+        <p>Conoce la interfaz de TecNet Finder v1.3.1 y prueba una demostración educativa de VLSM en el navegador, sin instalar la aplicación de escritorio.</p>
       </div>
       <div class="tnf-showcase-grid">
         <article class="tnf-showcase-card">

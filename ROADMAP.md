@@ -2,10 +2,9 @@
 
 ## Estado actual
 
-**Versión pública en GitHub:** [v1.3.0](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.0)
-**Última versión cerrada y publicada:** v1.3.0 — Código intermedio y triplos
-**Estado general:** v1.3.0 publicada e instalada en Windows; 399 pruebas automatizadas aprobadas y SHA-256 del instalador verificado.
-**Siguiente etapa planificada:** v1.3.1 — Update & Maintenance (en desarrollo; v1.4.0 optimización y v1.5.0 código objeto continúan en el roadmap).
+**Versión de esta edición:** [v1.3.1](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1) — Update & Maintenance
+**Estado general:** implementación y validación local completadas; 758 pruebas automatizadas aprobadas en Windows, actualización sobre v1.3.0 e integridad del instalador verificadas.
+**Siguiente etapa planificada:** v1.4.0 — Optimizer Update.
 
 > Cada versión debe cubrir una necesidad académica concreta y, además,
 > incorporar una mejora visible del producto.
@@ -239,32 +238,35 @@ Mantener las aportaciones del generador y del intérprete con comentarios en esp
 
 ## v1.3.1 — Update & Maintenance
 
-**Estado:** En desarrollo
+**Estado:** Aplicada
+**Pruebas automatizadas:** 758 aprobadas en Windows.
+**Instalador:** [TecNet.Finder.1.3.1.Setup.exe](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.3.1/TecNet.Finder.1.3.1.Setup.exe) (56 720 781 bytes).
+**SHA-256:** `A5FB5FF8E26685453750C7DC13E6157E272719F4AA92154ADCC8B4E77330176C`.
 
-Mejorar la distribución, actualización y mantenimiento de TecNet Finder
-sin alterar el compilador principal ni su lenguaje.
+Mejoras de distribución, actualización y mantenimiento sin alterar el compilador ni su lenguaje.
 
 ### Función estrella
 
 Sistema integrado de actualizaciones desde GitHub.
 
-### Actualizaciones desde GitHub
+### Implementación completada
 
-- Comprobar automáticamente, al iniciar la aplicación y cuando haya conexión a internet, si existe una versión estable más reciente en GitHub Releases.
-- Comparar la versión instalada con la última versión estable publicada, sin ofrecer versiones preliminares como si fueran estables.
-- Mostrar una notificación clara: «Hay una actualización disponible de TecNet Finder (vX.Y.Z). ¿Deseas actualizar ahora?», con opciones para actualizar o hacerlo después.
-- Agregar a Configuración, en el apartado Actualizaciones, una opción para buscar actualizaciones manualmente y consultar las novedades de la versión disponible.
-- Si el usuario acepta, descargar el instalador oficial, comprobar su integridad y preparar una actualización segura sin perder la configuración ni los archivos del usuario.
-- Evitar instalar o reiniciar la aplicación sin confirmación; si no hay internet o falla la descarga, permitir seguir trabajando y ofrecer la descarga manual.
+- [x] Búsqueda automática opcional al iniciar y búsqueda manual desde Configuración → Actualizaciones.
+- [x] Descarga del instalador oficial con progreso, cancelación y verificación de tamaño y SHA-256.
+- [x] Omisión de versiones, recuperación de instaladores pendientes y confirmación antes de instalar.
+- [x] Información técnica, correcciones de estabilidad Qt y pulido de interfaz en seis idiomas.
+- [x] Persistencia de preferencias, última búsqueda y recuperación del instalador pendiente con revalidación oficial.
+- [x] Restauración de preferencias sin borrar el instalador pendiente; favicon de las páginas del proyecto.
+- [x] Conservación del modelo local `qwen2.5-coder:1.5b`, DSL, VLSM y triplos.
 
-### Mejoras complementarias
+### Validación y alcance
 
-- Mostrar la fecha y el resultado de la última búsqueda de actualizaciones.
-- Permitir omitir una versión específica y volver a buscarla manualmente.
-- Copiar rápidamente información técnica de la aplicación para reportar errores.
-- Corregir el favicon faltante de la página pública.
-- Conservar el modelo local qwen2.5-coder:1.5b.
-- Mantener la compatibilidad con configuraciones e instalaciones anteriores.
+- [x] 758 pruebas automatizadas aprobadas en Windows, código de salida 0.
+- [x] EXE e instalador generados y probados; instalación local sobre v1.3.0 y preferencias conservadas.
+- [x] Consulta real a GitHub, descarga con respuesta HTTP simulada usando el instalador real, y rechazo de una copia alterada.
+- [ ] Validar una actualización automática completa desde una futura publicación real de GitHub cuando exista una versión posterior.
+
+La v1.3.0 no incluye el nuevo actualizador; el paso a v1.3.1 requiere el instalador manual. No se incorpora optimización ni código objeto en esta versión.
 
 ---
 
@@ -580,7 +582,7 @@ aunque no corresponde estrictamente al versionado semántico estándar.
 
 ## Prioridades
 
-- Mantener v1.3.0 como versión estable publicada hasta cerrar v1.3.1.
+- Conservar v1.3.1 como base estable durante el desarrollo de v1.4.0.
 - Mantener enlazadas las descargas oficiales y sus verificaciones.
 - Conservar una función estrella visible por versión.
 - Completar primero los contenidos académicos del compilador.

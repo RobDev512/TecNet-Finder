@@ -25,8 +25,8 @@
         "description": "DSL para analizar y planificar redes IPv4 mediante VLSM, con análisis léxico, sintáctico y semántico, generación de código intermedio con triplos y una interfaz PySide6.",
         "actions": [
           {
-            "label": "Descargar 1.3.0",
-            "url": "https://github.com/RobDev512/TecNet-Finder/releases/download/v1.3.0/TecNet.Finder.1.3.0.Setup.exe",
+            "label": "Descargar 1.3.1",
+            "url": "https://github.com/RobDev512/TecNet-Finder/releases/download/v1.3.1/TecNet.Finder.1.3.1.Setup.exe",
             "style": "primary",
             "external": true
           },
@@ -39,8 +39,8 @@
         ],
         "meta": [
           {
-            "strong": "v1.3.0",
-            "small": "Código intermedio y triplos"
+            "strong": "v1.3.1",
+            "small": "Update & Maintenance"
           },
           {
             "strong": "DSL de redes",
@@ -72,20 +72,20 @@
       ],
       "release": {
         "kicker": "Release actual",
-        "version": "v1.3.0",
-        "summary": "v1.3.0 incorpora la generación, interpretación y comprobación de triplos para instrucciones VLSM, conservando las fases anteriores del compilador y mejorando la visualización de resultados.",
+        "version": "v1.3.1",
+        "summary": "Actualizaciones integradas desde GitHub, descarga verificada, preferencias de actualización y mejoras de estabilidad y mantenimiento, sin modificar el compilador ni el modelo de IA local.",
         "status": "Publicada",
-        "title": "Código intermedio y triplos",
+        "title": "Update & Maintenance",
         "items": [
-          "Generación de código intermedio mediante triplos para redes IPv4 y solicitudes HOSTS.",
-          "Intérprete de triplos con comprobaciones matemáticas y asignaciones VLSM.",
-          "Visor agrupado por red, filtros por instrucción y referencias al código fuente.",
-          "Selectores unificados y mejoras del Centro de mantenimiento.",
-          "Seis idiomas y validación de 399 pruebas automatizadas en Windows."
+          "Búsqueda automática opcional al iniciar y búsqueda manual desde Configuración → Actualizaciones.",
+          "Descarga del instalador oficial con progreso, cancelación y verificación de tamaño y SHA-256.",
+          "Omisión de versiones, recuperación de instaladores pendientes y confirmación antes de instalar.",
+          "Información técnica, correcciones de estabilidad Qt y pulido de interfaz en seis idiomas.",
+          "758 pruebas automatizadas aprobadas en Windows y actualización local sobre v1.3.0 validada."
         ],
         "link": {
-          "label": "Ver v1.3.0 en GitHub →",
-          "url": "https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.0",
+          "label": "Ver v1.3.1 en GitHub →",
+          "url": "https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1",
           "external": true
         }
       },
@@ -96,8 +96,8 @@
       },
       "nextRelease": {
         "kicker": "Siguiente etapa",
-        "title": "v1.3.1 · Update & Maintenance",
-        "text": "Actualizaciones integradas desde GitHub, descarga segura del instalador y mejoras del Centro de mantenimiento."
+        "title": "v1.4.0 · Optimizer Update",
+        "text": "Optimización local, global y de mirilla sobre código intermedio, con comparador visual antes/después."
       },
       "footer": {
         "left": "TecNet Finder · Proyecto personal en evolución",
