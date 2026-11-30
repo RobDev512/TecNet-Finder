@@ -41,5 +41,19 @@
   "actualizaciones.descarga_error_hash_incorrecto": "SHA-256 cum valore edito non congruit.",
   "actualizaciones.descarga_error_origen_no_permitido": "Inscriptio receptionis non permittitur.",
   "actualizaciones.descarga_error_error_hilo": "Receptio inchoari non potuit.",
-  "actualizaciones.descarga_error_error_inesperado": "Error inopinatus in receptione accidit."
+  "actualizaciones.descarga_error_error_inesperado": "Error inopinatus in receptione accidit.",
+  "actualizaciones.instalacion_titulo": "Renovationem instituere?",
+  "actualizaciones.instalacion_integridad": "Magnitudo et SHA-256 iterum comprobabuntur antequam institutor incipiatur.",
+  "actualizaciones.instalacion_aviso": "TecNet Finder claudendum est ut renovatio instituatur. Opus tuum serva antequam pergas.",
+  "actualizaciones.instalacion_posponer": "Si institutionem differs, fasciculus receptus servabitur.",
+  "actualizaciones.instalacion_despues": "Postea instituere",
+  "actualizaciones.instalacion_instalar": "Nunc instituere",
+  "actualizaciones.instalacion_error_no_autorizada": "Institutio non permissa est.",
+  "actualizaciones.instalacion_error_metadatos_invalidos": "Data institutoris invalida sunt.",
+  "actualizaciones.instalacion_error_ruta_invalida": "Via institutoris invalida est.",
+  "actualizaciones.instalacion_error_error_archivo": "Fasciculus institutoris aperiri non potuit.",
+  "actualizaciones.instalacion_error_tamano_incorrecto": "Magnitudo fasciculi non congruit.",
+  "actualizaciones.instalacion_error_hash_incorrecto": "SHA-256 fasciculi non congruit.",
+  "actualizaciones.instalacion_error_plataforma_no_compatible": "Institutio tantum in Windows praesto est.",
+  "actualizaciones.instalacion_error_error_ejecucion": "Institutor incipi non potuit."
 }

@@ -41,5 +41,19 @@
   "actualizaciones.descarga_error_hash_incorrecto": "El SHA-256 no coincide con el publicado.",
   "actualizaciones.descarga_error_origen_no_permitido": "La dirección de descarga no está autorizada.",
   "actualizaciones.descarga_error_error_hilo": "No se pudo iniciar la tarea de descarga.",
-  "actualizaciones.descarga_error_error_inesperado": "Ocurrió un error inesperado durante la descarga."
+  "actualizaciones.descarga_error_error_inesperado": "Ocurrió un error inesperado durante la descarga.",
+  "actualizaciones.instalacion_titulo": "¿Instalar la actualización?",
+  "actualizaciones.instalacion_integridad": "Se volverán a comprobar el tamaño y SHA-256 antes de ejecutar el instalador.",
+  "actualizaciones.instalacion_aviso": "TecNet Finder deberá cerrarse para instalar la actualización. Guarda tu trabajo antes de continuar.",
+  "actualizaciones.instalacion_posponer": "Si pospones la instalación, el archivo descargado se conservará.",
+  "actualizaciones.instalacion_despues": "Instalar más tarde",
+  "actualizaciones.instalacion_instalar": "Instalar ahora",
+  "actualizaciones.instalacion_error_no_autorizada": "La instalación no fue autorizada.",
+  "actualizaciones.instalacion_error_metadatos_invalidos": "Los datos del instalador no son válidos.",
+  "actualizaciones.instalacion_error_ruta_invalida": "La ruta del instalador no es válida.",
+  "actualizaciones.instalacion_error_error_archivo": "No se pudo acceder al instalador.",
+  "actualizaciones.instalacion_error_tamano_incorrecto": "El tamaño del instalador no coincide.",
+  "actualizaciones.instalacion_error_hash_incorrecto": "El SHA-256 del instalador no coincide.",
+  "actualizaciones.instalacion_error_plataforma_no_compatible": "La instalación solo está disponible en Windows.",
+  "actualizaciones.instalacion_error_error_ejecucion": "No se pudo iniciar el instalador."
 }

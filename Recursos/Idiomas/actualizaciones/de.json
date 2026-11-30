@@ -41,5 +41,19 @@
   "actualizaciones.descarga_error_hash_incorrecto": "Der SHA-256-Wert stimmt nicht mit dem veröffentlichten Wert überein.",
   "actualizaciones.descarga_error_origen_no_permitido": "Die Downloadadresse ist nicht zugelassen.",
   "actualizaciones.descarga_error_error_hilo": "Die Downloadaufgabe konnte nicht gestartet werden.",
-  "actualizaciones.descarga_error_error_inesperado": "Ein unerwarteter Downloadfehler ist aufgetreten."
+  "actualizaciones.descarga_error_error_inesperado": "Ein unerwarteter Downloadfehler ist aufgetreten.",
+  "actualizaciones.instalacion_titulo": "Update installieren?",
+  "actualizaciones.instalacion_integridad": "Größe und SHA-256 werden vor dem Start des Installationsprogramms erneut geprüft.",
+  "actualizaciones.instalacion_aviso": "TecNet Finder muss für die Installation geschlossen werden. Speichere deine Arbeit, bevor du fortfährst.",
+  "actualizaciones.instalacion_posponer": "Wenn du die Installation verschiebst, bleibt die heruntergeladene Datei erhalten.",
+  "actualizaciones.instalacion_despues": "Später installieren",
+  "actualizaciones.instalacion_instalar": "Jetzt installieren",
+  "actualizaciones.instalacion_error_no_autorizada": "Die Installation wurde nicht autorisiert.",
+  "actualizaciones.instalacion_error_metadatos_invalidos": "Die Installationsdaten sind ungültig.",
+  "actualizaciones.instalacion_error_ruta_invalida": "Der Pfad des Installationsprogramms ist ungültig.",
+  "actualizaciones.instalacion_error_error_archivo": "Auf die Installationsdatei konnte nicht zugegriffen werden.",
+  "actualizaciones.instalacion_error_tamano_incorrecto": "Die Dateigröße stimmt nicht überein.",
+  "actualizaciones.instalacion_error_hash_incorrecto": "Der SHA-256-Wert stimmt nicht überein.",
+  "actualizaciones.instalacion_error_plataforma_no_compatible": "Die Installation ist nur unter Windows verfügbar.",
+  "actualizaciones.instalacion_error_error_ejecucion": "Das Installationsprogramm konnte nicht gestartet werden."
 }

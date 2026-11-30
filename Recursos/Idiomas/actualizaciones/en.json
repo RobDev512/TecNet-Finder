@@ -41,5 +41,19 @@
   "actualizaciones.descarga_error_hash_incorrecto": "The SHA-256 does not match the published value.",
   "actualizaciones.descarga_error_origen_no_permitido": "The download address is not authorized.",
   "actualizaciones.descarga_error_error_hilo": "The download task could not be started.",
-  "actualizaciones.descarga_error_error_inesperado": "An unexpected download error occurred."
+  "actualizaciones.descarga_error_error_inesperado": "An unexpected download error occurred.",
+  "actualizaciones.instalacion_titulo": "Install the update?",
+  "actualizaciones.instalacion_integridad": "The size and SHA-256 will be checked again before launching the installer.",
+  "actualizaciones.instalacion_aviso": "TecNet Finder must close to install the update. Save your work before continuing.",
+  "actualizaciones.instalacion_posponer": "If you postpone installation, the downloaded file will be kept.",
+  "actualizaciones.instalacion_despues": "Install later",
+  "actualizaciones.instalacion_instalar": "Install now",
+  "actualizaciones.instalacion_error_no_autorizada": "Installation was not authorized.",
+  "actualizaciones.instalacion_error_metadatos_invalidos": "Installer metadata is invalid.",
+  "actualizaciones.instalacion_error_ruta_invalida": "The installer path is invalid.",
+  "actualizaciones.instalacion_error_error_archivo": "The installer could not be accessed.",
+  "actualizaciones.instalacion_error_tamano_incorrecto": "The installer size does not match.",
+  "actualizaciones.instalacion_error_hash_incorrecto": "The installer SHA-256 does not match.",
+  "actualizaciones.instalacion_error_plataforma_no_compatible": "Installation is only available on Windows.",
+  "actualizaciones.instalacion_error_error_ejecucion": "The installer could not be started."
 }

@@ -41,5 +41,19 @@
   "actualizaciones.descarga_error_hash_incorrecto": "Le SHA-256 ne correspond pas à la valeur publiée.",
   "actualizaciones.descarga_error_origen_no_permitido": "L’adresse de téléchargement n’est pas autorisée.",
   "actualizaciones.descarga_error_error_hilo": "Impossible de démarrer le téléchargement.",
-  "actualizaciones.descarga_error_error_inesperado": "Une erreur inattendue est survenue."
+  "actualizaciones.descarga_error_error_inesperado": "Une erreur inattendue est survenue.",
+  "actualizaciones.instalacion_titulo": "Installer la mise à jour ?",
+  "actualizaciones.instalacion_integridad": "La taille et le SHA-256 seront vérifiés à nouveau avant de lancer le programme d’installation.",
+  "actualizaciones.instalacion_aviso": "TecNet Finder doit être fermé pour installer la mise à jour. Enregistrez votre travail avant de continuer.",
+  "actualizaciones.instalacion_posponer": "Si vous reportez l’installation, le fichier téléchargé sera conservé.",
+  "actualizaciones.instalacion_despues": "Installer plus tard",
+  "actualizaciones.instalacion_instalar": "Installer maintenant",
+  "actualizaciones.instalacion_error_no_autorizada": "L’installation n’a pas été autorisée.",
+  "actualizaciones.instalacion_error_metadatos_invalidos": "Les données du programme d’installation sont invalides.",
+  "actualizaciones.instalacion_error_ruta_invalida": "Le chemin du programme d’installation est invalide.",
+  "actualizaciones.instalacion_error_error_archivo": "Impossible d’accéder au programme d’installation.",
+  "actualizaciones.instalacion_error_tamano_incorrecto": "La taille du fichier ne correspond pas.",
+  "actualizaciones.instalacion_error_hash_incorrecto": "Le SHA-256 du fichier ne correspond pas.",
+  "actualizaciones.instalacion_error_plataforma_no_compatible": "L’installation est disponible uniquement sous Windows.",
+  "actualizaciones.instalacion_error_error_ejecucion": "Impossible de lancer le programme d’installation."
 }

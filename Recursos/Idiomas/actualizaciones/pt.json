@@ -41,5 +41,19 @@
   "actualizaciones.descarga_error_hash_incorrecto": "O SHA-256 não corresponde ao publicado.",
   "actualizaciones.descarga_error_origen_no_permitido": "O endereço de download não está autorizado.",
   "actualizaciones.descarga_error_error_hilo": "Não foi possível iniciar a tarefa de download.",
-  "actualizaciones.descarga_error_error_inesperado": "Ocorreu um erro inesperado no download."
+  "actualizaciones.descarga_error_error_inesperado": "Ocorreu um erro inesperado no download.",
+  "actualizaciones.instalacion_titulo": "Instalar a atualização?",
+  "actualizaciones.instalacion_integridad": "O tamanho e o SHA-256 serão verificados novamente antes de executar o instalador.",
+  "actualizaciones.instalacion_aviso": "O TecNet Finder deverá ser fechado para instalar a atualização. Salve seu trabalho antes de continuar.",
+  "actualizaciones.instalacion_posponer": "Se adiar a instalação, o arquivo baixado será mantido.",
+  "actualizaciones.instalacion_despues": "Instalar mais tarde",
+  "actualizaciones.instalacion_instalar": "Instalar agora",
+  "actualizaciones.instalacion_error_no_autorizada": "A instalação não foi autorizada.",
+  "actualizaciones.instalacion_error_metadatos_invalidos": "Os dados do instalador são inválidos.",
+  "actualizaciones.instalacion_error_ruta_invalida": "O caminho do instalador é inválido.",
+  "actualizaciones.instalacion_error_error_archivo": "Não foi possível acessar o instalador.",
+  "actualizaciones.instalacion_error_tamano_incorrecto": "O tamanho do instalador não corresponde.",
+  "actualizaciones.instalacion_error_hash_incorrecto": "O SHA-256 do instalador não corresponde.",
+  "actualizaciones.instalacion_error_plataforma_no_compatible": "A instalação está disponível apenas no Windows.",
+  "actualizaciones.instalacion_error_error_ejecucion": "Não foi possível iniciar o instalador."
 }
