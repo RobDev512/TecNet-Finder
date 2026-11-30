@@ -1004,8 +1004,11 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
         self.editor_codigo.setFocus()  # Coloca nuevamente el cursor en el editor.
 
     def closeEvent(self, evento) -> None:  # Reproduce la animación final antes de permitir realmente el cierre.
+        coordinador = getattr(self, "coordinador_actualizaciones", None)
         if self.cierre_autorizado:  # Comprueba si la animación ya terminó y esta es la segunda solicitud.
             evento.accept()  # Permite que Qt cierre definitivamente TecNet Finder.
+            if coordinador is not None:
+                coordinador.confirmar_cierre()
             return  # Finaliza sin iniciar otra transición.
 
         evento.ignore()  # Detiene temporalmente la solicitud original.
@@ -1014,6 +1017,8 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
             return  # Evita iniciar dos animaciones simultáneamente.
 
         self.transicion_ventana_activa = True  # Bloquea los controles durante los últimos milisegundos.
+        if coordinador is not None:
+            coordinador.preparar_cierre()
 
         def finalizar_cierre() -> None:  # Autoriza y vuelve a solicitar el cierre después del desvanecimiento.
             self.cierre_autorizado = True  # Marca que la siguiente entrada a closeEvent puede aceptarse.

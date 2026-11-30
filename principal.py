@@ -21,6 +21,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox  # Prepara la aplicació
 from AsistenteIA.infraestructura.gestor_componente_ia import GestorComponenteIA  # Comprueba la disponibilidad del componente local de IA.
 from AsistenteIA.infraestructura.gestor_ollama import GestorOllama  # Administra el runtime local de Ollama.
 from AsistenteIA.preferencias.preferencias_ia import PreferenciasIA  # Recupera las preferencias específicas de asistencia.
+from Interfaz.actualizaciones.coordinador_actualizaciones import CoordinadorActualizaciones
 from Interfaz.apariencia.control_recuperacion_pantalla import ControlRecuperacionPantalla  # Reajusta la apariencia después de cambios de pantalla.
 from Interfaz.apariencia.estilos import ESTILO_APLICACION  # Proporciona los estilos visuales generales.
 from Interfaz.configuracion.control_configuracion_idioma import ControlConfiguracionIdioma  # Vincula Configuración y los idiomas disponibles.
@@ -104,7 +105,7 @@ def _guardar_estado_final_ventana(ventana: VentanaPrincipal, preferencias: Prefe
 # Inicio y cierre de TecNet Finder
 # ============================================================
 
-def iniciar_aplicacion() -> int:  # Construye los componentes y ejecuta el ciclo principal de Qt.
+def iniciar_aplicacion(*, fabrica_actualizaciones=CoordinadorActualizaciones) -> int:  # Construye los componentes y ejecuta el ciclo principal de Qt.
     logger = configurar_registro()  # Activa el historial local de eventos de la aplicación.
     logger.info("Iniciando TecNet Finder")  # Registra el comienzo de esta sesión.
     aplicacion = QApplication(sys.argv)  # Inicializa el entorno gráfico de PySide6.
@@ -159,17 +160,22 @@ def iniciar_aplicacion() -> int:  # Construye los componentes y ejecuta el ciclo
             conexion.deleteLater()  # Solicita a Qt liberar el objeto cuando corresponda.
 
     servidor_instancia.newConnection.connect(atender_nueva_instancia)  # Vincula las conexiones entrantes con su controlador.
+    ventana.coordinador_actualizaciones = fabrica_actualizaciones(ventana)
     _mostrar_ventana_segun_preferencias(aplicacion, ventana, preferencias_aplicacion)  # Presenta la ventana en el modo seleccionado.
 
     try:  # Ejecuta el ciclo gráfico y conserva la oportunidad de guardar el último estado.
+        ventana.coordinador_actualizaciones.programar_inicio()
         resultado_aplicacion = aplicacion.exec()  # Mantiene TecNet Finder abierto mientras exista la aplicación.
         _guardar_estado_final_ventana(ventana, preferencias_aplicacion)  # Guarda el estado recuperable del usuario.
-        return resultado_aplicacion  # Devuelve el resultado producido por Qt.
     finally:  # Libera los recursos compartidos, incluso cuando el ciclo termina con errores.
+        ventana.coordinador_actualizaciones.finalizar()
         ventana.control_configuracion.finalizar_filtros()
         gestor_ollama.detener()  # Detiene el runtime local administrado por TecNet Finder.
         servidor_instancia.close()  # Deja de escuchar conexiones nuevas.
         QLocalServer.removeServer(NOMBRE_SERVIDOR_INSTANCIA)  # Libera el identificador de instancia única.
+
+    # La ventana ya aceptó su cierre y no quedan trabajadores de actualizaciones activos.
+    return ventana.coordinador_actualizaciones.ejecutar_tras_cierre(resultado_aplicacion)
 
 
 # ============================================================

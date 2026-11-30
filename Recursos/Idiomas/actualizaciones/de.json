@@ -55,5 +55,10 @@
   "actualizaciones.instalacion_error_tamano_incorrecto": "Die Dateigröße stimmt nicht überein.",
   "actualizaciones.instalacion_error_hash_incorrecto": "Der SHA-256-Wert stimmt nicht überein.",
   "actualizaciones.instalacion_error_plataforma_no_compatible": "Die Installation ist nur unter Windows verfügbar.",
-  "actualizaciones.instalacion_error_error_ejecucion": "Das Installationsprogramm konnte nicht gestartet werden."
+  "actualizaciones.instalacion_error_error_ejecucion": "Das Installationsprogramm konnte nicht gestartet werden.",
+  "actualizaciones.error_omision": "Diese Version konnte nicht übersprungen werden.",
+  "actualizaciones.guardar_aviso": "Der Editor enthält Code. Möchtest du ihn vor dem Schließen von TecNet Finder speichern?",
+  "actualizaciones.guardar_codigo": "Code speichern",
+  "actualizaciones.descartar_codigo": "Ohne Speichern schließen",
+  "actualizaciones.guardar_error": "Der Code konnte nicht gespeichert werden. Die Installation wurde abgebrochen."
 }

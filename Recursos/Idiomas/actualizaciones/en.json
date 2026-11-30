@@ -55,5 +55,10 @@
   "actualizaciones.instalacion_error_tamano_incorrecto": "The installer size does not match.",
   "actualizaciones.instalacion_error_hash_incorrecto": "The installer SHA-256 does not match.",
   "actualizaciones.instalacion_error_plataforma_no_compatible": "Installation is only available on Windows.",
-  "actualizaciones.instalacion_error_error_ejecucion": "The installer could not be started."
+  "actualizaciones.instalacion_error_error_ejecucion": "The installer could not be started.",
+  "actualizaciones.error_omision": "Could not skip this version.",
+  "actualizaciones.guardar_aviso": "The editor contains code. Save it before closing TecNet Finder?",
+  "actualizaciones.guardar_codigo": "Save code",
+  "actualizaciones.descartar_codigo": "Close without saving",
+  "actualizaciones.guardar_error": "Could not save the code. Installation was cancelled."
 }

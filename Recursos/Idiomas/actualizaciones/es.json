@@ -55,5 +55,10 @@
   "actualizaciones.instalacion_error_tamano_incorrecto": "El tamaño del instalador no coincide.",
   "actualizaciones.instalacion_error_hash_incorrecto": "El SHA-256 del instalador no coincide.",
   "actualizaciones.instalacion_error_plataforma_no_compatible": "La instalación solo está disponible en Windows.",
-  "actualizaciones.instalacion_error_error_ejecucion": "No se pudo iniciar el instalador."
+  "actualizaciones.instalacion_error_error_ejecucion": "No se pudo iniciar el instalador.",
+  "actualizaciones.error_omision": "No se pudo guardar la omisión de esta versión.",
+  "actualizaciones.guardar_aviso": "El editor contiene código. ¿Quieres guardarlo antes de cerrar TecNet Finder?",
+  "actualizaciones.guardar_codigo": "Guardar código",
+  "actualizaciones.descartar_codigo": "Cerrar sin guardar",
+  "actualizaciones.guardar_error": "No se pudo guardar el código. Se ha cancelado la instalación."
 }

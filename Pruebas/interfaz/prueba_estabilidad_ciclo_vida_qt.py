@@ -252,7 +252,17 @@ def mostrar_y_cerrar(app, ventana, preferencias):
 
 principal._mostrar_ventana_segun_preferencias = mostrar_y_cerrar
 
-resultado = principal.iniciar_aplicacion()
+from Interfaz.actualizaciones.coordinador_actualizaciones import CoordinadorActualizaciones
+from Interfaz.actualizaciones.control_actualizaciones import ControlActualizaciones
+from Motor.actualizaciones.modelos import EstadoBusqueda, ResultadoBusqueda, VersionEstable
+from types import SimpleNamespace
+
+def fabrica_actualizaciones(ventana):
+    detector = SimpleNamespace(buscar=lambda: ResultadoBusqueda(
+        EstadoBusqueda.SIN_ACTUALIZACION, VersionEstable(1, 3, 0)))
+    return CoordinadorActualizaciones(ventana, control=ControlActualizaciones(detector=detector))
+
+resultado = principal.iniciar_aplicacion(fabrica_actualizaciones=fabrica_actualizaciones)
 
 print("CIERRE_TNF_CORRECTO", flush=True)
 

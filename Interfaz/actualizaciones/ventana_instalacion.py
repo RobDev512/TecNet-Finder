@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt, Slot
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton
 
 from Interfaz.actualizaciones.textos_actualizaciones import traducciones_actualizaciones
+from Interfaz.actualizaciones.dialogo_actualizaciones import DialogoActualizaciones, estilos_botones_actualizaciones
 from Interfaz.ventanas.marco_dialogo import preparar_dialogo_con_barra
 from Motor.actualizaciones.descargador_instalador import ErrorDescarga, _validar_instalador
 from Motor.configuracion.catalogo_temas import obtener_tema
@@ -20,7 +21,7 @@ class DecisionInstalacion(IntEnum):
     INSTALAR = 1
 
 
-class VentanaInstalacion(QDialog):
+class VentanaInstalacion(DialogoActualizaciones):
     def __init__(self, resultado, padre=None):
         # La integración solo abrirá este diálogo tras una descarga verificada.
         try:
@@ -90,18 +91,13 @@ class VentanaInstalacion(QDialog):
 
     def _aplicar_estilos(self):
         c = self.colores
-        self.setStyleSheet(self.styleSheet() + f'''
+        self._estilo_actualizacion(f'''
             QWidget#CuerpoDialogoTecNet QLabel {{ color: {c['texto']}; background: transparent; border: none; }}
             QLabel#InstalacionTitulo {{ font-size: 21px; font-weight: 700; }}
             QWidget#CuerpoDialogoTecNet QLabel#InstalacionVersion {{ font-size: 22px; font-weight: 700; color: {c['acento']}; }}
             QWidget#CuerpoDialogoTecNet QLabel#InstalacionSecundario {{ color: {c['texto_secundario']}; }}
             QLabel#InstalacionAviso {{ font-weight: 600; }}
-            QWidget#CuerpoDialogoTecNet QPushButton {{ color: {c['texto']}; background: {c['superficie']}; border: 1px solid {c['borde_fuerte']}; border-radius: 8px; padding: 9px 12px; }}
-            QWidget#CuerpoDialogoTecNet QPushButton:hover {{ background: {c['superficie_hover']}; }}
-            QWidget#CuerpoDialogoTecNet QPushButton:pressed {{ background: {c['superficie_presionada']}; }}
-            QWidget#CuerpoDialogoTecNet QPushButton#InstalacionAccionPrincipal {{ background: {c['acento']}; color: {c['texto_inverso']}; font-weight: 600; }}
-            QWidget#CuerpoDialogoTecNet QPushButton#InstalacionAccionPrincipal:hover {{ background: {c['acento_hover']}; }}
-        ''')
+        ''' + estilos_botones_actualizaciones(c, 'InstalacionAccionPrincipal'))
 
 
 def _demostracion():

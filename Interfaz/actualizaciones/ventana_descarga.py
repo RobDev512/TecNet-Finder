@@ -9,6 +9,7 @@ from PySide6.QtCore import Qt, QTimer, Signal, Slot
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QProgressBar, QPushButton
 
 from Interfaz.actualizaciones.textos_actualizaciones import traducciones_actualizaciones
+from Interfaz.actualizaciones.dialogo_actualizaciones import DialogoActualizaciones, estilos_botones_actualizaciones
 from Interfaz.ventanas.marco_dialogo import preparar_dialogo_con_barra
 from Motor.actualizaciones.descargador_instalador import EstadoDescarga
 from Motor.actualizaciones.modelos import ResultadoBusqueda
@@ -32,7 +33,7 @@ _ACTIVOS = frozenset((EstadoVentanaDescarga.PREPARANDO, EstadoVentanaDescarga.DE
 _ERRORES = frozenset(e.value for e in EstadoDescarga if e is not EstadoDescarga.CANCELADA) | {'error_hilo', 'error_inesperado'}
 
 
-class VentanaDescarga(QDialog):
+class VentanaDescarga(DialogoActualizaciones):
     cancelacion_solicitada = Signal()
     reintento_solicitado = Signal()
 
@@ -213,20 +214,14 @@ class VentanaDescarga(QDialog):
 
     def _aplicar_estilos(self):
         c = self.colores
-        self.setStyleSheet(self.styleSheet() + f'''
+        self._estilo_actualizacion(f'''
             QWidget#CuerpoDialogoTecNet QLabel {{ color: {c['texto']}; background: transparent; border: none; }}
             QLabel#DescargaTitulo {{ font-size: 21px; font-weight: 700; }}
             QWidget#CuerpoDialogoTecNet QLabel#DescargaSecundario {{ color: {c['texto_secundario']}; }}
             QWidget#CuerpoDialogoTecNet QLabel#DescargaPorcentaje {{ font-size: 25px; font-weight: 700; color: {c['acento']}; }}
             QProgressBar#DescargaProgreso {{ background: {c['panel']}; border: 1px solid {c['borde_fuerte']}; border-radius: 7px; min-height: 14px; max-height: 14px; }}
             QProgressBar#DescargaProgreso::chunk {{ background: {c['acento']}; border-radius: 6px; }}
-            QWidget#CuerpoDialogoTecNet QPushButton {{ color: {c['texto']}; background: {c['superficie']}; border: 1px solid {c['borde_fuerte']}; border-radius: 8px; padding: 9px 12px; }}
-            QWidget#CuerpoDialogoTecNet QPushButton:hover {{ background: {c['superficie_hover']}; }}
-            QWidget#CuerpoDialogoTecNet QPushButton:pressed {{ background: {c['superficie_presionada']}; }}
-            QWidget#CuerpoDialogoTecNet QPushButton#DescargaAccionPrincipal {{ background: {c['acento']}; color: {c['texto_inverso']}; font-weight: 600; }}
-            QWidget#CuerpoDialogoTecNet QPushButton#DescargaAccionPrincipal:hover {{ background: {c['acento_hover']}; }}
-            QWidget#CuerpoDialogoTecNet QPushButton:disabled {{ background: {c['fondo_deshabilitado']}; color: {c['texto_deshabilitado']}; }}
-        ''')
+        ''' + estilos_botones_actualizaciones(c, 'DescargaAccionPrincipal'))
 
 
 def _demostracion():

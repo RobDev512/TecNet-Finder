@@ -10,6 +10,7 @@ from PySide6.QtGui import QDesktopServices, QIcon
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QPlainTextEdit, QVBoxLayout
 
 from Interfaz.apariencia.recursos_tema import ruta_marca
+from Interfaz.actualizaciones.dialogo_actualizaciones import DialogoActualizaciones, estilos_botones_actualizaciones
 from Interfaz.ventanas.marco_dialogo import preparar_dialogo_con_barra
 from Interfaz.actualizaciones.textos_actualizaciones import (
     tamano_instalador, traducciones_actualizaciones, url_publicacion_oficial,
@@ -26,7 +27,7 @@ class DecisionActualizacion(IntEnum):
     OMITIR = 2
 
 
-class VentanaActualizacion(QDialog):
+class VentanaActualizacion(DialogoActualizaciones):
     def __init__(self, resultado: ResultadoBusqueda, padre=None):
         if not resultado.actualizacion_disponible or resultado.release is None:
             raise ValueError('Se requiere una actualización disponible.')
@@ -141,7 +142,7 @@ class VentanaActualizacion(QDialog):
     def _aplicar_estilos(self):
         c = self.colores
         # Limita las reglas al contenido de este diálogo, sin modificar otros marcos.
-        self.setStyleSheet(self.styleSheet() + f'''
+        self._estilo_actualizacion(f'''
             QWidget#CuerpoDialogoTecNet QLabel {{ color: {c['texto']}; background: transparent; border: none; }}
             QLabel#ActualizacionTitulo {{ font-size: 21px; font-weight: 700; }}
             QWidget#CuerpoDialogoTecNet QLabel#ActualizacionSubtitulo, QWidget#CuerpoDialogoTecNet QLabel#ActualizacionSecundario {{ color: {c['texto_secundario']}; }}
@@ -150,13 +151,7 @@ class VentanaActualizacion(QDialog):
             QLabel#ActualizacionVersionInstalada, QLabel#ActualizacionVersionNueva {{ font-size: 22px; font-weight: 700; }}
             QWidget#CuerpoDialogoTecNet QLabel#ActualizacionVersionNueva {{ color: {c['acento']}; }}
             QPlainTextEdit#ActualizacionNotas {{ background: {c['panel']}; color: {c['texto']}; border: 1px solid {c['borde_fuerte']}; border-radius: 9px; padding: 8px; selection-background-color: {c['acento']}; selection-color: {c['texto_inverso']}; }}
-            QWidget#CuerpoDialogoTecNet QPushButton {{ color: {c['texto']}; background: {c['superficie']}; border: 1px solid {c['borde_fuerte']}; border-radius: 8px; padding: 9px 12px; }}
-            QWidget#CuerpoDialogoTecNet QPushButton:hover {{ background: {c['superficie_hover']}; }}
-            QWidget#CuerpoDialogoTecNet QPushButton:pressed {{ background: {c['superficie_presionada']}; }}
-            QWidget#CuerpoDialogoTecNet QPushButton#ActualizacionAccionPrincipal {{ background: {c['acento']}; color: {c['texto_inverso']}; font-weight: 600; }}
-            QWidget#CuerpoDialogoTecNet QPushButton#ActualizacionAccionPrincipal:hover {{ background: {c['acento_hover']}; }}
-            QWidget#CuerpoDialogoTecNet QPushButton:disabled, QWidget#CuerpoDialogoTecNet QPushButton#ActualizacionAccionPrincipal:disabled {{ background: {c['fondo_deshabilitado']}; color: {c['texto_deshabilitado']}; border-color: {c['borde_deshabilitado']}; }}
-        ''')
+        ''' + estilos_botones_actualizaciones(c, 'ActualizacionAccionPrincipal'))
 
 
 def _demostracion():

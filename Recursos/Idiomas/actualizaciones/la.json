@@ -55,5 +55,10 @@
   "actualizaciones.instalacion_error_tamano_incorrecto": "Magnitudo fasciculi non congruit.",
   "actualizaciones.instalacion_error_hash_incorrecto": "SHA-256 fasciculi non congruit.",
   "actualizaciones.instalacion_error_plataforma_no_compatible": "Institutio tantum in Windows praesto est.",
-  "actualizaciones.instalacion_error_error_ejecucion": "Institutor incipi non potuit."
+  "actualizaciones.instalacion_error_error_ejecucion": "Institutor incipi non potuit.",
+  "actualizaciones.error_omision": "Haec versio praetermitti non potuit.",
+  "actualizaciones.guardar_aviso": "Editor codicem continet. Visne eum servare antequam TecNet Finder claudatur?",
+  "actualizaciones.guardar_codigo": "Codicem servare",
+  "actualizaciones.descartar_codigo": "Claudere sine servando",
+  "actualizaciones.guardar_error": "Codex servari non potuit. Installatio revocata est."
 }

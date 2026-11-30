@@ -55,5 +55,10 @@
   "actualizaciones.instalacion_error_tamano_incorrecto": "La taille du fichier ne correspond pas.",
   "actualizaciones.instalacion_error_hash_incorrecto": "Le SHA-256 du fichier ne correspond pas.",
   "actualizaciones.instalacion_error_plataforma_no_compatible": "L’installation est disponible uniquement sous Windows.",
-  "actualizaciones.instalacion_error_error_ejecucion": "Impossible de lancer le programme d’installation."
+  "actualizaciones.instalacion_error_error_ejecucion": "Impossible de lancer le programme d’installation.",
+  "actualizaciones.error_omision": "Impossible d’ignorer cette version.",
+  "actualizaciones.guardar_aviso": "L’éditeur contient du code. Voulez-vous l’enregistrer avant de fermer TecNet Finder ?",
+  "actualizaciones.guardar_codigo": "Enregistrer le code",
+  "actualizaciones.descartar_codigo": "Fermer sans enregistrer",
+  "actualizaciones.guardar_error": "Impossible d’enregistrer le code. L’installation a été annulée."
 }
