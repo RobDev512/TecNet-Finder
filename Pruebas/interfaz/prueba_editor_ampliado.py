@@ -13,28 +13,20 @@ from types import SimpleNamespace  # Permite construir un controlador mínimo pa
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # Evita depender de una pantalla física durante pytest.
 
-from PySide6.QtWidgets import QApplication  # Proporciona la aplicación necesaria para construir la ventana real.
 
 from Interfaz.configuracion.control_configuracion import ControlConfiguracion  # Permite comprobar que Configuración utilice el nombre definitivo del botón Ampliar.
-from Interfaz.ventanas.ventana_principal import VentanaPrincipal  # Permite comprobar la integración real del modo de editor ampliado.
 
 
-def _aplicacion() -> QApplication:
-    return QApplication.instance() or QApplication([])  # Reutiliza la única instancia Qt permitida o crea una nueva.
-
-
-def prueba_boton_ampliar_controla_el_modo_de_enfoque():
-    _aplicacion()  # Garantiza que Qt exista.
-    ventana = VentanaPrincipal()  # Construye la interfaz real.
+def prueba_boton_ampliar_controla_el_modo_de_enfoque(ventana_prueba):
+    ventana = ventana_prueba  # Reutiliza la ventana administrada por el fixture.
     boton = ventana.editor_codigo.boton_ampliar  # Recupera el control flotante de ampliación.
 
     assert boton.toolTip() == "Ampliar editor"  # Comprueba que la función visible corresponda con el modo de enfoque.
     assert boton.property("recurso_tema") == "Pantalla_completa.png"  # Comprueba que utilice un recurso de expansión.
 
 
-def prueba_editor_ampliado_oculta_resultados_y_navegacion():
-    _aplicacion()  # Garantiza una instancia Qt válida.
-    ventana = VentanaPrincipal()  # Construye la interfaz real.
+def prueba_editor_ampliado_oculta_resultados_y_navegacion(ventana_prueba):
+    ventana = ventana_prueba  # Reutiliza la ventana administrada por el fixture.
 
     ventana._establecer_editor_ampliado(True)  # Activa directamente el modo de enfoque.
 
@@ -45,9 +37,8 @@ def prueba_editor_ampliado_oculta_resultados_y_navegacion():
     assert ventana.editor_codigo.boton_ampliar.toolTip() == "Restaurar vista"  # El mismo botón debe ofrecer ahora la salida.
 
 
-def prueba_restaurar_editor_recupera_interfaz():
-    _aplicacion()  # Garantiza una instancia Qt válida.
-    ventana = VentanaPrincipal()  # Construye la interfaz real.
+def prueba_restaurar_editor_recupera_interfaz(ventana_prueba):
+    ventana = ventana_prueba  # Reutiliza la ventana administrada por el fixture.
 
     ventana._establecer_editor_ampliado(True)  # Entra al modo ampliado.
     ventana._establecer_editor_ampliado(False)  # Recupera la distribución normal.
