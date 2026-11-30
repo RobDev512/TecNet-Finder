@@ -65,6 +65,13 @@ class CoordinadorActualizaciones(QObject):
     def _buscar_inicio(self):
         self.buscar()
 
+    def aviso_pendiente(self):
+        return self._pendiente is not None
+
+    def puede_operar_mantenimiento(self):
+        return (not self._cerrando and self._dialogo is None and self._pendiente is None
+                and self.control._puede_iniciar())
+
     def buscar(self, *, manual=False):
         # La fase 5 reutilizará esta entrada; no inicia otra operación si hay un diálogo pendiente.
         if self._cerrando or self._dialogo is not None or self._pendiente is not None:

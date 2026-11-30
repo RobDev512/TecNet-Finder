@@ -190,7 +190,10 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
 
     def _abrir_mantenimiento(self) -> None:  # Presenta el Centro de estabilidad desde la ventana principal.
         ventana = VentanaMantenimiento(self)  # Crea el diálogo conservando la ventana principal como propietaria.
-        ventana.exec()  # Muestra la herramienta y espera hasta que el usuario la cierre.
+        try:
+            ventana.exec()  # Muestra la herramienta y espera hasta que el usuario la cierre.
+        finally:
+            ventana.deleteLater()  # Retira también las conexiones al coordinador de la sesión.
 
 
     def _configurar_boton_ampliar_editor(self) -> None:  # Conecta el botón flotante de ampliación con la distribución principal.

@@ -22,6 +22,7 @@ from PySide6.QtCore import QAbstractAnimation, QEasingCurve, QEvent, QObject, QP
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPalette, QPixmap  # Gestiona iconos y colores de los controles.
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QComboBox, QDialog, QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget  # Construye controles y tabla de registros.
 
+from Interfaz.actualizaciones.panel_actualizaciones import PanelActualizaciones
 from Interfaz.ventanas.marco_dialogo import preparar_dialogo_con_barra  # Integra la misma barra oficial utilizada por Diagnósticos.
 from Interfaz.ventanas.selector_niveles_registros import SelectorNivelesRegistros  # Reutiliza el selector redondeado de triplos para los niveles del registro.
 from Interfaz.apariencia.recursos_tema import ruta_marca  # Localiza los logotipos oficiales.
@@ -155,6 +156,9 @@ class VentanaMantenimiento(QDialog):  # Presenta información de estabilidad sin
         pestanas.currentChanged.connect(self._programar_ajuste_tabla)  # Corrige la primera distribución al cambiar de pestaña.
         pestanas.addTab(self._construir_informacion(), self._t("mantenimiento.pestana.informacion"))  # Crea la primera pestaña.
         pestanas.addTab(self._construir_registros(), self._t("mantenimiento.pestana.registros"))  # Crea la segunda pestaña.
+        coordinador = getattr(self.parentWidget(), 'coordinador_actualizaciones', None)
+        self.panel_actualizaciones = PanelActualizaciones(coordinador, self.traducciones.idioma, self)
+        pestanas.addTab(self.panel_actualizaciones, self.panel_actualizaciones._t('titulo'))
         diseno.addWidget(pestanas, 1)  # Entrega el espacio restante a las pestañas.
 
         acciones = QHBoxLayout()  # Separa el cierre del contenido.
@@ -407,6 +411,11 @@ class VentanaMantenimiento(QDialog):  # Presenta información de estabilidad sin
             QWidget#CuerpoDialogoTecNet QPushButton:hover {{ background-color: {c["superficie_hover"]}; border-color: {c["acento"]}; }}
             QWidget#CuerpoDialogoTecNet QPushButton:pressed {{ background-color: {c["superficie_presionada"]}; }}
             QWidget#CuerpoDialogoTecNet QPushButton:disabled {{ color: {c["texto_deshabilitado"]}; border-color: {c["borde"]}; }}
+            QWidget#CuerpoDialogoTecNet QPushButton#CasillaIA {{ background-color: {c["editor"]}; color: {c["texto"]}; border: 1px solid {c["borde_fuerte"]}; border-radius: 4px; padding: 0px; }}
+            QWidget#CuerpoDialogoTecNet QPushButton#CasillaIA:hover {{ background-color: {c["panel"]}; border-color: {c["acento"]}; }}
+            QWidget#CuerpoDialogoTecNet QPushButton#BotonPrincipal {{ background-color: {c["acento"]}; color: {c["texto_inverso"]}; border: 1px solid {c["acento"]}; border-radius: 4px; padding: 0px; }}
+            QWidget#CuerpoDialogoTecNet QPushButton#BotonPrincipal:hover {{ background-color: {c["acento_hover"]}; border-color: {c["acento_hover"]}; }}
+            QWidget#CuerpoDialogoTecNet QPushButton#CasillaIA:disabled, QWidget#CuerpoDialogoTecNet QPushButton#BotonPrincipal:disabled {{ background-color: {c["fondo_deshabilitado"]}; color: {c["texto_deshabilitado"]}; border-color: {c["borde_deshabilitado"]}; }}
             QPushButton#MantenimientoCerrar {{ background-color: {c["acento"]}; color: {c["texto_inverso"]}; border-color: {c["acento"]}; min-width: 95px; }}
             QPushButton#MantenimientoCerrar:hover {{ background-color: {c["acento_hover"]}; color: {c["texto_inverso"]}; }}
         """)  # Evita colores fijos y mantiene todos los temas compatibles.

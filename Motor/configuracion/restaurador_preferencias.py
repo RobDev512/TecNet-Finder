@@ -17,7 +17,7 @@ from uuid import uuid4  # Evita colisiones en los nombres temporales.
 from zipfile import ZIP_DEFLATED, ZipFile  # Conserva los archivos anteriores en un respaldo pequeño.
 
 
-ARCHIVOS_GENERALES = ("preferencias_aplicacion.json", "preferencias_tema.json", "preferencias_modalidad_advertencias.json")  # Configuración general, visual y de advertencias.
+ARCHIVOS_GENERALES = ("preferencias_aplicacion.json", "preferencias_tema.json", "preferencias_modalidad_advertencias.json", "preferencias_actualizaciones.json")  # Configuración general, visual y de advertencias.
 ARCHIVO_IA = "preferencias_ia.json"  # Se restablece solamente cuando el usuario lo pide de manera explícita.
 
 

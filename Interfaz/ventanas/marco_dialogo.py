@@ -11,7 +11,8 @@
 # nativo de Windows y los colores de los temas claro y oscuro.
 # ============================================================
 
-from PySide6.QtCore import QEvent, QObject, QPoint, QTimer, Qt  # Controla eventos, posicionamiento y ajustes posteriores a la apertura.
+from PySide6.QtCore import QEvent, QObject, QPoint, QTimer, Qt, Slot  # Controla eventos, posicionamiento y ajustes posteriores a la apertura.
+from shiboken6 import isValid
 from PySide6.QtGui import QColor, QPainter  # Permite resaltar directamente la opción bajo el cursor, incluso si Qt ignora el hover de QSS.
 from PySide6.QtWidgets import QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QStyledItemDelegate, QVBoxLayout, QWidget  # Construye los diálogos y el selector de registros.
 
@@ -133,17 +134,31 @@ class AjusteMantenimiento(QObject):  # Centra el diálogo y uniforma la lista de
         self.flecha = None  # Conserva la etiqueta que dibujará el indicador desplegable.
         self.ventana_lista = None  # Identifica el panel flotante para mantener su posición fija.
         self.ubicacion_pendiente = False  # Impide programar varias correcciones simultáneas.
+        # Los temporizadores pertenecen al filtro; no quedan callbacks sueltos al destruir el diálogo.
+        self._temporizador_apertura = QTimer(self)
+        self._temporizador_apertura.setSingleShot(True)
+        self._temporizador_apertura.timeout.connect(self._finalizar_primera_apertura)
+        self._temporizador_lista = QTimer(self)
+        self._temporizador_lista.setSingleShot(True)
+        self._temporizador_lista.timeout.connect(self._fijar_ubicacion_lista)
 
     def eventFilter(self, objeto, evento) -> bool:  # Atiende solo la primera apertura y los cambios de tamaño del selector.
-        if not hasattr(self, "dialogo"): return False  # Ignora eventos recibidos durante la construcción o destrucción del filtro de Qt.
+        tipo = evento.type()
+        if tipo not in (QEvent.Type.Show, QEvent.Type.Resize, QEvent.Type.Move,
+                        QEvent.Type.MouseMove, QEvent.Type.Leave, QEvent.Type.Hide):
+            return False
+        dialogo = getattr(self, "dialogo", None)
+        if dialogo is None or not isValid(dialogo): return False  # Evita acceder a objetos destruidos.
         if objeto is self.dialogo and evento.type() == QEvent.Type.Show and self.primera_apertura:
             self.primera_apertura = False  # Programa el centrado una sola vez por instancia del diálogo.
-            QTimer.singleShot(0, self._finalizar_primera_apertura)  # Espera que Windows y Qt asignen la geometría definitiva.
+            self._temporizador_apertura.start(0)  # Espera que Windows y Qt asignen la geometría definitiva.
         elif objeto is self.selector and evento.type() in (QEvent.Type.Resize, QEvent.Type.Show):
             self._colocar_flecha()  # Conserva el indicador alineado al cambiar el tamaño del selector.
         elif objeto is self.ventana_lista and evento.type() in (QEvent.Type.Show, QEvent.Type.Move):
             self._programar_ubicacion_lista()  # Ancla el menú debajo del selector independientemente del elemento elegido.
-        elif self.vista_niveles is not None and objeto is self.vista_niveles.viewport():  # Escucha exclusivamente el ratón sobre las opciones.
+        elif (tipo in (QEvent.Type.MouseMove, QEvent.Type.Leave, QEvent.Type.Hide)
+              and self.vista_niveles is not None and isValid(self.vista_niveles)
+              and objeto is self.vista_niveles.viewport()):  # Escucha exclusivamente el ratón sobre las opciones.
             if evento.type() == QEvent.Type.MouseMove:
                 indice = self.vista_niveles.indexAt(evento.position().toPoint())  # Obtiene la opción bajo el cursor sin seleccionarla.
                 self._marcar_hover_lista(indice.row() if indice.isValid() else -1)  # Actualiza el fondo de la fila apuntada.
@@ -151,7 +166,11 @@ class AjusteMantenimiento(QObject):  # Centra el diálogo y uniforma la lista de
                 self._marcar_hover_lista(-1)  # Retira el resaltado al abandonar el menú.
         return False  # No interrumpe el funcionamiento habitual del ratón, las listas ni las ventanas.
 
+    @Slot()
     def _finalizar_primera_apertura(self) -> None:  # Aplica los cambios después de construir el contenido y mostrar el diálogo.
+        if not isValid(self.dialogo) or not self.dialogo.isVisible():
+            self.primera_apertura = True  # Si se cerró antes del ajuste, podrá hacerlo al reabrir.
+            return
         self._centrar_en_monitor()  # Centra en el monitor completo, no en la posición de la ventana principal.
         self._preparar_selector_niveles()  # Arregla la flecha y el menú de severidades.
 
@@ -218,17 +237,19 @@ class AjusteMantenimiento(QObject):  # Centra el diálogo y uniforma la lista de
         self._colocar_flecha()  # Alinea el indicador en su primera aparición.
 
     def _colocar_flecha(self) -> None:  # Coloca el símbolo sin cubrir la zona de texto de las opciones.
-        if self.selector is None or self.flecha is None: return  # Espera que ambos elementos estén listos.
+        if self.selector is None or not isValid(self.selector) or self.flecha is None or not isValid(self.flecha): return  # Espera que ambos elementos estén listos.
         self.flecha.setGeometry(self.selector.width() - 31, 0, 25, self.selector.height())  # Reserva el extremo derecho a la flecha.
 
     def _programar_ubicacion_lista(self) -> None:  # Evita que Qt desplace el popup cuando cambia la opción activa.
         if self.ubicacion_pendiente: return  # Una única corrección por ciclo de eventos es suficiente.
         self.ubicacion_pendiente = True  # Marca la corrección pendiente hasta terminar el layout.
-        QTimer.singleShot(0, self._fijar_ubicacion_lista)  # Espera el posicionamiento inicial realizado por Qt.
+        self._temporizador_lista.start(0)  # Espera el posicionamiento inicial realizado por Qt.
 
+    @Slot()
     def _fijar_ubicacion_lista(self) -> None:  # Mantiene el menú anclado y visible en el monitor activo.
         self.ubicacion_pendiente = False  # Permite corregir futuras aperturas o movimientos nativos.
-        if self.selector is None or self.ventana_lista is None or not self.ventana_lista.isVisible(): return  # Ignora menús cerrados.
+        if (self.selector is None or not isValid(self.selector) or self.ventana_lista is None
+                or not isValid(self.ventana_lista) or not self.ventana_lista.isVisible()): return  # Ignora menús cerrados.
         popup = self.ventana_lista  # Recupera el contenedor flotante real.
         pantalla = self.selector.screen()  # Respeta monitores secundarios y sus escalas.
         if pantalla is None: return  # Evita trabajar sin una pantalla identificable.
@@ -242,7 +263,8 @@ class AjusteMantenimiento(QObject):  # Centra el diálogo y uniforma la lista de
         if popup.pos() != QPoint(x, y): popup.move(x, y)  # Evita movimientos innecesarios y eventos repetidos.
 
     def _marcar_hover_lista(self, fila: int) -> None:  # Redibuja el menú cuando el cursor entra o sale de una opción.
-        if self.delegado_niveles is None or self.vista_niveles is None: return  # Ignora eventos antes de preparar el control.
+        if (self.delegado_niveles is None or not isValid(self.delegado_niveles)
+                or self.vista_niveles is None or not isValid(self.vista_niveles)): return  # Ignora eventos antes de preparar el control.
         if self.delegado_niveles.fila_hover == fila: return  # Evita repintados continuos sobre una misma fila.
         self.delegado_niveles.fila_hover = fila  # Conserva únicamente la fila bajo el cursor, no la selecciona.
         self.vista_niveles.viewport().update()  # Solicita a Qt volver a dibujar el fondo y el texto con el acento.

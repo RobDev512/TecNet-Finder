@@ -13,6 +13,7 @@ from pathlib import Path  # Construye rutas para los diálogos de importación y
 from PySide6.QtCore import Qt  # Proporciona el cursor interactivo para el botón de restauración.
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget  # Construye el panel con controles de Configuración.
 
+from Interfaz.actualizaciones.textos_actualizaciones import traducciones_actualizaciones
 from Interfaz.configuracion.boton_casilla_configuracion import BotonCasillaConfiguracion  # Reutiliza el diseño de casillas de Configuración.
 from Motor.configuracion.catalogo_temas import obtener_tema  # Recupera los colores de cada tema para el botón de restauración.
 from Motor.configuracion.preferencias_aplicacion import PreferenciasAplicacion  # Recupera el idioma del usuario.
@@ -339,7 +340,14 @@ class PanelRestauracionPreferencias(QWidget):  # Proporciona una categoría comp
         pregunta = t["confirmar_ia"] if incluir_ia else t["confirmar"]  # Advierte que los valores se aplican al reiniciar.
         if hasattr(ventana, "_obtener_todos_los_cambios_pendientes") and ventana._obtener_todos_los_cambios_pendientes():
             pregunta += "\n\n" + t["pendientes"]  # Evita perder cambios temporales sin aviso.
+        traducciones = traducciones_actualizaciones(self.idioma)
+        pregunta += "\n\n" + traducciones.traducir('actualizaciones.mant_restaurar')
         if not self._preguntar_confirmacion(t["titulo"], pregunta): return  # Solo restaura cuando el usuario confirma con Sí.
+        # Revalidar tras la confirmación modal: el temporizador de inicio pudo dispararse.
+        coordinador = getattr(ventana.parentWidget(), 'coordinador_actualizaciones', None)
+        if coordinador is not None and not coordinador.puede_operar_mantenimiento():
+            QMessageBox.warning(self, t['titulo'], traducciones.traducir('actualizaciones.mant_no_operacion'))
+            return
         try:
             resultado = restaurar_preferencias(incluir_ia=incluir_ia)  # Conserva respaldo y reversión ante fallos.
         except (OSError, ValueError, RuntimeError) as error:

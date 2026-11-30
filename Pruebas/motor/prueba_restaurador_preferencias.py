@@ -23,7 +23,7 @@ def prueba_restaura_generales_sin_tocar_ia_ni_logs(tmp_path):  # Confirma que el
     (raiz / "logs" / "tecnet-finder.log").write_text("evento", encoding="utf-8")  # Conserva un registro de prueba.
 
     resultado = restaurar_preferencias(directorio=raiz)  # Ejecuta el restablecimiento sin incluir IA.
-    assert set(resultado.archivos) == {"preferencias_aplicacion.json", "preferencias_tema.json", "preferencias_modalidad_advertencias.json"}  # Comprueba el alcance correcto.
+    assert set(resultado.archivos) == {"preferencias_aplicacion.json", "preferencias_tema.json", "preferencias_modalidad_advertencias.json", "preferencias_actualizaciones.json"}  # Comprueba el alcance correcto.
     assert (raiz / "preferencias_aplicacion.json").read_text(encoding="utf-8").strip() == "{}"  # Comprueba los valores por defecto.
     assert (raiz / "preferencias_tema.json").read_text(encoding="utf-8").strip() == "{}"  # Recupera el modo de tema automático.
     assert (raiz / "preferencias_ia.json").read_text(encoding="utf-8") == '{"autocompletado_ia_activado":false}'  # Nunca cambia IA sin autorización.
@@ -87,3 +87,25 @@ def prueba_respaldo_nuevo_no_reemplaza_el_anterior(tmp_path):  # Garantiza que d
     assert primer.respaldo.is_file() and segundo.respaldo.is_file()  # Ambos respaldos deben continuar disponibles.
     with ZipFile(primer.respaldo) as respaldo: assert respaldo.read("preferencias_aplicacion.json") == b'{"idioma_interfaz":"de"}'  # Verifica la primera copia.
     with ZipFile(segundo.respaldo) as respaldo: assert respaldo.read("preferencias_aplicacion.json") == b'{"idioma_interfaz":"pt"}'  # Verifica la segunda copia.
+
+
+def prueba_restauracion_actualizaciones_conserva_instalador_y_registro(tmp_path):
+    from Motor.actualizaciones.preferencias_actualizaciones import PreferenciasActualizaciones
+    raiz = tmp_path / 'TecNetFinder'
+    preferencias = PreferenciasActualizaciones(tmp_path)
+    preferencias.establecer_busqueda_automatica(False)
+    preferencias.omitir_version('1.3.1')
+    anterior = preferencias.ruta_archivo.read_bytes()
+    descargas = raiz / 'actualizaciones'
+    descargas.mkdir()
+    registro = descargas / 'instalador_pendiente.json'
+    registro.write_bytes(b'registro')
+    instalador = descargas / 'ejemplo.exe'
+    instalador.write_bytes(b'archivo simulado')
+    resultado = restaurar_preferencias(directorio=raiz)
+    assert preferencias.leer().buscar_al_iniciar
+    assert preferencias.leer().version_omitida is None
+    with ZipFile(resultado.respaldo) as respaldo:
+        assert respaldo.read('preferencias_actualizaciones.json') == anterior
+    assert registro.read_bytes() == b'registro'
+    assert instalador.read_bytes() == b'archivo simulado'
