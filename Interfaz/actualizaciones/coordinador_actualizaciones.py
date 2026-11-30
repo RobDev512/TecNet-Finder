@@ -16,6 +16,7 @@ from Interfaz.actualizaciones.ventana_descarga import VentanaDescarga
 from Interfaz.actualizaciones.ventana_instalacion import DecisionInstalacion, VentanaInstalacion
 from Motor.actualizaciones.ejecutor_instalador import EjecutorInstalador, ErrorInstalacion
 from Motor.actualizaciones.modelos import ResultadoBusqueda
+from Motor.actualizaciones.registro_instalador import RegistroInstalador
 from Motor.configuracion.preferencias_aplicacion import PreferenciasAplicacion
 
 
@@ -29,13 +30,14 @@ class CoordinadorActualizaciones(QObject):
     def __init__(self, ventana, *, control=None, ejecutor=None):
         super().__init__(ventana)
         self._ventana = weakref.ref(ventana)
-        self.control = control if control is not None else ControlActualizaciones(self)
+        self.control = control if control is not None else ControlActualizaciones(self, registro=RegistroInstalador())
         if self.control.parent() is None:
             self.control.setParent(self)
         self._ejecutor = ejecutor if ejecutor is not None else EjecutorInstalador()
         self._logger = logging.getLogger('TecNetFinder')
         self._dialogo = None
         self._pendiente = None
+        self._recuperacion_pendiente = False
         self._solicitud = None
         self._cerrando = False
         self._cierre_confirmado = False
@@ -48,6 +50,7 @@ class CoordinadorActualizaciones(QObject):
         self.control.actualizacion_disponible.connect(self._recibir_publicacion)
         self.control.progreso_descarga.connect(self._progreso)
         self.control.descarga_verificada.connect(self._verificada)
+        self.control.instalador_recuperado.connect(self._recuperada)
         self.control.descarga_cancelada.connect(self._cancelada)
         self.control.error.connect(self._error)
 
@@ -71,6 +74,20 @@ class CoordinadorActualizaciones(QObject):
             self._inicio.stop()
         return aceptada
 
+    def recuperar_instalador(self):
+        if self._cerrando or self._dialogo is not None or self._pendiente is not None:
+            return False
+        aceptada = self.control.recuperar_instalador()
+        if aceptada:
+            self._inicio.stop()
+        return aceptada
+
+    @Slot(object)
+    def _recuperada(self, ruta):
+        if not self._cerrando and self.control.resultado_disponible is not None:
+            self._recuperacion_pendiente = True
+            self._recibir_publicacion(self.control.resultado_disponible)
+
     @Slot(object)
     def _recibir_publicacion(self, resultado):
         if not self._cerrando:
@@ -88,7 +105,12 @@ class CoordinadorActualizaciones(QObject):
             return
         resultado, self._pendiente = self._pendiente, None
         self._aviso.stop()
-        self._abrir(VentanaActualizacion(resultado, ventana))
+        recuperada, self._recuperacion_pendiente = self._recuperacion_pendiente, False
+        if recuperada:
+            if self.control.estado is EstadoActualizaciones.VERIFICADO and self.control.ruta_verificada is not None:
+                self._abrir(VentanaInstalacion(resultado, ventana))
+        else:
+            self._abrir(VentanaActualizacion(resultado, ventana))
 
     def _abrir(self, dialogo):
         self._dialogo = dialogo
@@ -220,6 +242,7 @@ class CoordinadorActualizaciones(QObject):
         self._inicio.stop()
         self._aviso.stop()
         self._pendiente = None
+        self._recuperacion_pendiente = False
         self.control.finalizar(0)  # Solicita cancelación; la espera final ocurre fuera del bucle GUI.
         if self._dialogo is not None:
             self._dialogo.done(0)  # El controlador ya está cerrando, no esperar señales que se han suprimido.

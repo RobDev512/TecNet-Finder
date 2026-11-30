@@ -8,7 +8,8 @@ from threading import Event, Lock, Thread
 from typing import Callable
 
 from Motor.actualizaciones.descargador_instalador import ErrorDescarga, EstadoDescarga
-from Motor.actualizaciones.modelos import ResultadoBusqueda
+from Motor.actualizaciones.modelos import ResultadoBusqueda, EstadoBusqueda
+from Motor.actualizaciones.ejecutor_instalador import EjecutorInstalador, ErrorInstalacion
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,13 @@ class FinBusqueda:
 
 @dataclass(frozen=True)
 class FinDescarga:
+    ruta: Path
+    advertencia: ErrorOperacion | None = None
+
+
+@dataclass(frozen=True)
+class FinRecuperacion:
+    resultado: ResultadoBusqueda
     ruta: Path
 
 
@@ -61,7 +69,7 @@ class TrabajadorActualizaciones:
             progreso, self._progreso = self._progreso, None
             return progreso
 
-    def resultado(self) -> FinBusqueda | FinDescarga | ErrorOperacion:
+    def resultado(self) -> FinBusqueda | FinDescarga | FinRecuperacion | ErrorOperacion:
         if self.activo() or self._resultado is None:
             raise RuntimeError("La operación todavía no ha terminado.")
         return self._resultado
@@ -103,13 +111,46 @@ def crear_trabajador_busqueda(detector, preferencias, *, manual: bool) -> Trabaj
     return TrabajadorActualizaciones("busqueda", ejecutar)
 
 
-def crear_trabajador_descarga(descargador, resultado: ResultadoBusqueda) -> TrabajadorActualizaciones:
+def crear_trabajador_descarga(descargador, resultado: ResultadoBusqueda, registro=None) -> TrabajadorActualizaciones:
     def ejecutar(cancelacion, progreso):
         if cancelacion.is_set():
             raise ErrorDescarga(EstadoDescarga.CANCELADA)
         ruta = descargador.descargar(resultado, progreso=progreso, cancelar=cancelacion.is_set)
         # Si el archivo ya supero la verificacion, se conserva aunque llegue una
         # cancelacion tardia. El controlador no autorizara su instalacion.
-        return FinDescarga(ruta)
+        advertencia = None
+        if registro is not None and not cancelacion.is_set():
+            try:
+                registro.guardar(resultado, ruta)
+            except (OSError, ValueError, ErrorInstalacion):
+                # Un fallo al registrar no invalida la descarga ya verificada.
+                advertencia = ErrorOperacion("registro", "error_archivo")
+        return FinDescarga(ruta, advertencia)
 
     return TrabajadorActualizaciones("descarga", ejecutar)
+
+
+def crear_trabajador_recuperacion(detector, registro) -> TrabajadorActualizaciones:
+    def ejecutar(cancelacion, _progreso):
+        pendiente = registro.leer()
+        if pendiente is None:
+            return ErrorOperacion("recuperacion", "sin_pendiente")
+        if cancelacion.is_set():
+            return ErrorOperacion("recuperacion", "cancelada")
+        # El JSON local es únicamente una referencia; la fuente de integridad es GitHub.
+        resultado = detector.buscar()
+        if cancelacion.is_set():
+            return ErrorOperacion("recuperacion", "cancelada")
+        if resultado.estado in (EstadoBusqueda.ERROR_CONEXION, EstadoBusqueda.ERROR_SERVICIO, EstadoBusqueda.RESPUESTA_INVALIDA):
+            return ErrorOperacion("recuperacion", resultado.estado.value)
+        if not resultado.actualizacion_disponible or resultado.release is None or resultado.release.version != pendiente.version:
+            return ErrorOperacion("recuperacion", "version_no_vigente")
+        try:
+            ruta = EjecutorInstalador(registro.directorio).verificar(resultado, registro.ruta(pendiente))
+        except ErrorInstalacion as error:
+            return ErrorOperacion("recuperacion", error.estado.value)
+        if cancelacion.is_set():
+            return ErrorOperacion("recuperacion", "cancelada")
+        return FinRecuperacion(resultado, ruta)
+
+    return TrabajadorActualizaciones("recuperacion", ejecutar)

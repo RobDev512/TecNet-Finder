@@ -13,8 +13,8 @@ from Motor.actualizaciones.descargador_instalador import DescargadorInstalador, 
 from Motor.actualizaciones.modelos import ResultadoBusqueda
 from Motor.actualizaciones.preferencias_actualizaciones import PreferenciasActualizaciones
 from Interfaz.actualizaciones.trabajadores_actualizaciones import (
-    ErrorOperacion, FinBusqueda, FinDescarga,
-    crear_trabajador_busqueda, crear_trabajador_descarga,
+    ErrorOperacion, FinBusqueda, FinDescarga, FinRecuperacion,
+    crear_trabajador_busqueda, crear_trabajador_descarga, crear_trabajador_recuperacion,
 )
 
 
@@ -25,6 +25,7 @@ class EstadoActualizaciones(str, Enum):
     DESCARGANDO = "descargando"
     CANCELANDO = "cancelando"
     VERIFICADO = "verificado"
+    RECUPERANDO = "recuperando"
     CERRANDO = "cerrando"
     CERRADO = "cerrado"
 
@@ -38,13 +39,16 @@ class ControlActualizaciones(QObject):
     progreso_descarga = Signal(object, object)  # Bytes Python, sin limite de entero Qt de 32 bits.
     descarga_verificada = Signal(object)  # Path, no implica autorizacion de instalacion.
     descarga_cancelada = Signal()
+    instalador_recuperado = Signal(object)
+    mantenimiento_cambiado = Signal()
     error = Signal(object)  # ErrorOperacion con codigo traducible.
 
-    def __init__(self, padre=None, *, detector=None, preferencias=None, descargador=None, intervalo_ms=50):
+    def __init__(self, padre=None, *, detector=None, preferencias=None, descargador=None, registro=None, intervalo_ms=50):
         super().__init__(padre)
         self._detector = detector if detector is not None else DetectorActualizaciones()
         self.preferencias = preferencias if preferencias is not None else PreferenciasActualizaciones()
         self._descargador = descargador if descargador is not None else DescargadorInstalador()
+        self.registro = registro
         self._estado = EstadoActualizaciones.REPOSO
         self._trabajador = None
         self._publicacion = None
@@ -104,7 +108,50 @@ class ControlActualizaciones(QObject):
             self.error.emit(ErrorOperacion("descarga", EstadoDescarga.METADATOS_INVALIDOS.value))
             return False
         self._ruta = None
-        return self._iniciar(crear_trabajador_descarga(self._descargador, self._publicacion), EstadoActualizaciones.DESCARGANDO)
+        return self._iniciar(crear_trabajador_descarga(self._descargador, self._publicacion, self.registro), EstadoActualizaciones.DESCARGANDO)
+
+    def instalador_pendiente(self):
+        return self.registro.leer() if self.registro is not None else None
+
+    def recuperar_instalador(self):
+        if not self._puede_iniciar() or self.registro is None or self.instalador_pendiente() is None:
+            return False
+        self._publicacion = None
+        self._ruta = None
+        return self._iniciar(crear_trabajador_recuperacion(self._detector, self.registro), EstadoActualizaciones.RECUPERANDO)
+
+    def establecer_busqueda_automatica(self, activada):
+        if not self._puede_iniciar():
+            return False
+        try:
+            self.preferencias.establecer_busqueda_automatica(activada)
+        except OSError:
+            self.error.emit(ErrorOperacion("preferencias", "error_archivo"))
+            return False
+        self.mantenimiento_cambiado.emit()
+        return True
+
+    def quitar_omision(self):
+        if not self._puede_iniciar():
+            return False
+        try:
+            self.preferencias.quitar_omision()
+        except OSError:
+            self.error.emit(ErrorOperacion("preferencias", "error_archivo"))
+            return False
+        self.mantenimiento_cambiado.emit()
+        return True
+
+    def olvidar_instalador(self):
+        if not self._puede_iniciar() or self.registro is None:
+            return False
+        try:
+            self.registro.olvidar()
+        except OSError:
+            self.error.emit(ErrorOperacion("registro", "error_archivo"))
+            return False
+        self.mantenimiento_cambiado.emit()
+        return True
 
     def cancelar_descarga(self) -> bool:
         if self._estado is not EstadoActualizaciones.DESCARGANDO or self._trabajador is None:
@@ -177,11 +224,21 @@ class ControlActualizaciones(QObject):
                     self.busqueda_finalizada.emit(resultado.resultado)
             if self._abierto() and self._publicacion is not None:
                 self.actualizacion_disponible.emit(self._publicacion)
+        elif isinstance(resultado, FinRecuperacion) and not cancelada:
+            self._publicacion = resultado.resultado
+            self._ruta = resultado.ruta
+            self._cambiar_estado(EstadoActualizaciones.VERIFICADO)
+            if self._abierto():
+                self.instalador_recuperado.emit(resultado.ruta)
         elif isinstance(resultado, FinDescarga) and not cancelada:
             self._ruta = resultado.ruta
             self._cambiar_estado(EstadoActualizaciones.VERIFICADO)
             if self._abierto():
                 self.descarga_verificada.emit(resultado.ruta)
+            if self._abierto() and resultado.advertencia:
+                self.error.emit(resultado.advertencia)
+            if self._abierto():
+                self.mantenimiento_cambiado.emit()
         else:
             self._cambiar_estado(EstadoActualizaciones.DISPONIBLE if self._publicacion else EstadoActualizaciones.REPOSO)
             if not self._abierto():
