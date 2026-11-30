@@ -1,6 +1,6 @@
-# Pestaña de mantenimiento: usa el único coordinador de la aplicación.
+# Categoría de Configuración: usa el único coordinador de la aplicación.
 from PySide6.QtCore import Qt, QTimer, Slot
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 from shiboken6 import isValid
 import weakref
 
@@ -13,9 +13,10 @@ from Motor.configuracion.version_aplicacion import VERSION_VISIBLE
 class PanelActualizaciones(QFrame):
     def __init__(self, coordinador, idioma, padre=None):
         super().__init__(padre)
-        self.setObjectName('MantenimientoPagina')
+        self.setObjectName('PanelConfiguracionActualizaciones')
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        self._coordinador = weakref.ref(coordinador) if coordinador is not None else lambda: None
+        self._coordinador = lambda: None
+        self._textos_estaticos = []
         self._traducciones = traducciones_actualizaciones(idioma)
         self._solicitud = None
         self._mensaje = ''
@@ -26,21 +27,13 @@ class PanelActualizaciones(QFrame):
         self._temporizador_cierre = QTimer(self)
         self._temporizador_cierre.setSingleShot(True)
         self._temporizador_cierre.timeout.connect(self._cerrar_para_aviso)
+        # La navegación de Configuración ya proporciona un área de desplazamiento.
         exterior = QVBoxLayout(self)
-        exterior.setContentsMargins(10, 10, 10, 10)
-        area = QScrollArea(self)
-        area.setObjectName('MantenimientoInfoScroll')
-        area.setWidgetResizable(True)
-        area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        contenido = QWidget()
-        contenido.setObjectName('MantenimientoInfoContenido')
-        diseno = QVBoxLayout(contenido)
-        diseno.setContentsMargins(14, 16, 14, 16)
-        diseno.setSpacing(12)
-        exterior.addWidget(area)
-        area.setWidget(contenido)
+        exterior.setContentsMargins(16, 16, 16, 16)
+        exterior.setSpacing(12)
+        diseno = exterior
         consulta = self._tarjeta(diseno, 'titulo')
-        self.version = self._etiqueta(consulta, self._t('instalada') + ': ' + VERSION_VISIBLE)
+        self.version = self._etiqueta(consulta)
         self.ultima = self._etiqueta(consulta)
         self.estado = self._etiqueta(consulta)
         self.boton_buscar = self._boton(consulta, 'mant_buscar', self._buscar)
@@ -50,7 +43,8 @@ class PanelActualizaciones(QFrame):
         self.opcion_inicio = BotonCasillaConfiguracion(self._t('mant_inicio'), self)
         self.etiqueta_inicio = QLabel(self._t('mant_inicio'))
         self.etiqueta_inicio.setWordWrap(True)
-        self.etiqueta_inicio.setStyleSheet('background: transparent; border: none;')
+        self.etiqueta_inicio.setObjectName('TextoConfiguracion')
+        self._textos_estaticos.append((self.etiqueta_inicio, 'mant_inicio'))
         fila_inicio.addWidget(self.opcion_inicio)
         fila_inicio.addWidget(self.etiqueta_inicio, 1)
         ajustes.addLayout(fila_inicio)
@@ -59,13 +53,23 @@ class PanelActualizaciones(QFrame):
         self.boton_omision = self._boton(ajustes, 'mant_quitar', self._quitar)
         instalacion = self._tarjeta(diseno, 'mant_pendiente')
         self.pendiente = self._etiqueta(instalacion)
-        self._etiqueta(instalacion, self._t('mant_explicacion'))
+        explicacion = self._etiqueta(instalacion, self._t('mant_explicacion'))
+        explicacion.setObjectName('DescripcionConfiguracion')
+        self._textos_estaticos.append((explicacion, 'mant_explicacion'))
         self.boton_recuperar = self._boton(instalacion, 'mant_recuperar', self._recuperar)
         self.boton_olvidar = self._boton(instalacion, 'mant_olvidar', self._olvidar)
-        diseno.addStretch()
-        # El estado de la operación permanece visible aun al desplazar las tarjetas.
+        nota = self._etiqueta(ajustes, self._t('config_guardado_inmediato'))
+        nota.setObjectName('DescripcionConfiguracion')
+        self._textos_estaticos.append((nota, 'config_guardado_inmediato'))
         self.mensaje = self._etiqueta(exterior)
-        if coordinador is not None:
+        self.mensaje.setObjectName('DescripcionConfiguracion')
+        diseno.addStretch()
+        self.vincular_coordinador(coordinador)
+
+    def vincular_coordinador(self, coordinador):
+        # Configuración puede construirse antes de que exista el coordinador.
+        if coordinador is not None and self._obtener() is None:
+            self._coordinador = weakref.ref(coordinador)
             control = coordinador.control
             control.estado_cambiado.connect(self._programar)
             control.mantenimiento_cambiado.connect(self._programar)
@@ -75,17 +79,28 @@ class PanelActualizaciones(QFrame):
             control.error.connect(self._error)
         self.refrescar()
 
+    def aplicar_idioma(self, idioma):
+        if not self._traducciones.establecer_idioma(idioma):
+            return False
+        for widget, clave in self._textos_estaticos:
+            widget.setText(self._t(clave))
+        self.opcion_inicio.setAccessibleName(self._t('mant_inicio'))
+        self.refrescar()
+        return True
+
     def _t(self, clave):
         return self._traducciones.traducir('actualizaciones.' + clave)
 
     def _tarjeta(self, diseno, clave):
         marco = QFrame()
-        marco.setObjectName('MantenimientoTarjeta')
+        marco.setObjectName('TarjetaConfiguracion')
+        marco.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         caja = QVBoxLayout(marco)
-        caja.setContentsMargins(16, 12, 16, 12)
+        caja.setContentsMargins(22, 16, 22, 16)
         caja.setSpacing(8)
         titulo = self._etiqueta(caja, self._t(clave))
-        titulo.setObjectName('MantenimientoSubtitulo')
+        titulo.setObjectName('SubtituloConfiguracion')
+        self._textos_estaticos.append((titulo, clave))
         diseno.addWidget(marco)
         return caja
 
@@ -93,13 +108,16 @@ class PanelActualizaciones(QFrame):
         etiqueta = QLabel(texto)
         etiqueta.setTextFormat(Qt.TextFormat.PlainText)
         etiqueta.setWordWrap(True)
+        etiqueta.setObjectName('TextoConfiguracion')
         diseno.addWidget(etiqueta)
         return etiqueta
 
     def _boton(self, diseno, clave, accion):
         boton = QPushButton(self._t(clave))
+        boton.setObjectName("BotonAccionActualizaciones")  # Permite aplicar el tema sin afectar otras categorías.
         boton.setCursor(Qt.CursorShape.PointingHandCursor)
         boton.clicked.connect(accion)
+        self._textos_estaticos.append((boton, clave))
         fila = QHBoxLayout()
         fila.addWidget(boton)
         fila.addStretch()
@@ -124,6 +142,7 @@ class PanelActualizaciones(QFrame):
         registro = c.control.instalador_pendiente() if c is not None else None
         ultima = p.ultima_busqueda if p else None
         ninguna = self._t('mant_ninguno')
+        self.version.setText(self._t('instalada') + ': ' + VERSION_VISIBLE)
         self.ultima.setText(self._t('mant_ultima') + ': ' + (ultima.fecha_utc.astimezone().strftime('%Y-%m-%d %H:%M:%S %z') if ultima else ninguna))
         resultado = self._t('mant_resultado_' + ultima.estado.value) if ultima else ninguna
         if ultima and ultima.version_publicada:
@@ -146,7 +165,7 @@ class PanelActualizaciones(QFrame):
         self.boton_omision.setEnabled(disponible and bool(p and p.version_omitida))
         self.boton_recuperar.setEnabled(disponible and registro is not None)
         self.boton_olvidar.setEnabled(disponible and registro is not None)
-        mensaje = self._mensaje
+        mensaje = self._t(self._mensaje) if self._mensaje else ''
         if c is None:
             mensaje = self._t('mant_no_control')
         elif c.control.estado is Estado.BUSCANDO:
@@ -177,7 +196,7 @@ class PanelActualizaciones(QFrame):
 
     def _rechazada(self):
         self._solicitud = None
-        self._mensaje = self._t('mant_no_operacion')
+        self._mensaje = 'mant_no_operacion'
 
     @Slot(bool)
     def _cambiar_inicio(self, activada):
@@ -197,14 +216,14 @@ class PanelActualizaciones(QFrame):
         if c is None or not c.puede_operar_mantenimiento() or not getattr(c.control, metodo)(*args):
             self._rechazada()
         else:
-            self._mensaje = self._t('mant_guardado')
+            self._mensaje = 'mant_guardado'
         self.refrescar()
 
     @Slot(object)
     def _fin_busqueda(self, resultado):
         if self._solicitud == 'busqueda' and not resultado.actualizacion_disponible:
             self._solicitud = None
-            self._mensaje = self._t('mant_resultado_' + resultado.estado.value)
+            self._mensaje = 'mant_resultado_' + resultado.estado.value
         self._programar()
 
     @Slot(object)
@@ -225,7 +244,10 @@ class PanelActualizaciones(QFrame):
     def _cerrar_para_aviso(self):
         # El coordinador ya tiene el aviso y lo abrirá al terminar la modalidad.
         if self.isVisible():
-            self.window().accept()
+            # No aceptar ni descartar cambios ajenos a Actualizaciones.
+            ventana = self.window()
+            if hasattr(ventana, 'cerrar_para_actualizacion'):
+                ventana.cerrar_para_actualizacion()
 
     @Slot(object)
     def _error(self, error):
@@ -234,10 +256,10 @@ class PanelActualizaciones(QFrame):
             clave = 'mant_recuperacion_' + error.codigo
             texto = self._t(clave)
             if texto == '[actualizaciones.' + clave + ']':
-                texto = self._t('mant_recuperacion_error')
-            self._mensaje = texto
+                clave = 'mant_recuperacion_error'
+            self._mensaje = clave
         else:
             if error.operacion == 'busqueda':
                 self._solicitud = None
-            self._mensaje = self._t('mant_no_operacion')
+            self._mensaje = 'mant_no_operacion'
         self._programar()

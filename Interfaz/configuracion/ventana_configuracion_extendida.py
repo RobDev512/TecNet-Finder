@@ -13,6 +13,7 @@
 from PySide6.QtCore import Signal  # Comunica al controlador cambios confirmados.
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout  # Construye tarjetas y opciones adicionales.
 
+from Interfaz.actualizaciones.panel_actualizaciones import PanelActualizaciones
 from Interfaz.configuracion.panel_configuracion_resultados import BotonCasillaConfiguracion  # Utiliza la casilla original de Configuración.
 from Interfaz.configuracion.ventana_configuracion import VentanaConfiguracion  # Conserva el funcionamiento de las categorías originales.
 from Interfaz.ventanas.panel_restauracion_preferencias import PanelRestauracionPreferencias, TEXTOS  # Agrega herramientas de datos sin duplicar traducciones.
@@ -22,6 +23,7 @@ from Motor.configuracion.preferencias_modalidad_advertencias import Preferencias
 
 class VentanaConfiguracionExtendida(VentanaConfiguracion):  # Complementa Configuración sin modificar las cuatro categorías originales.
     bloquear_interaccion_advertencias_cambiado = Signal(bool)  # Notifica la elección después de guardarla.
+    CLAVE_SECCION_ACTUALIZACIONES = PreferenciasAplicacion.SECCION_ACTUALIZACIONES
     CLAVE_SECCION_DATOS = "datos_preferencias"  # Identifica de forma estable la nueva categoría.
 
     def __init__(self, *argumentos, **palabras_clave):
@@ -34,6 +36,8 @@ class VentanaConfiguracionExtendida(VentanaConfiguracion):  # Complementa Config
 
         self.panel_restauracion = PanelRestauracionPreferencias(self)  # Construye la nueva sección con la casilla oficial.
         self._agregar_seccion("configuracion.seccion.datos_preferencias", self.panel_restauracion, self.CLAVE_SECCION_DATOS)  # Usa la misma navegación que el resto.
+        self.panel_actualizaciones = PanelActualizaciones(None, self.preferencias_aplicacion.idioma_interfaz(), self)
+        self._agregar_seccion("configuracion.seccion.actualizaciones", self.panel_actualizaciones, self.CLAVE_SECCION_ACTUALIZACIONES)
         self._aplicar_idioma_visual(self.preferencias_aplicacion.idioma_interfaz())  # Traduce la sección desde su primera aparición.
         self._recuperar_seccion_datos()  # Respeta la preferencia de recordar categoría.
         self._actualizar_estado_botones()  # Recalcula los controles después de incorporar las opciones.
@@ -52,12 +56,27 @@ class VentanaConfiguracionExtendida(VentanaConfiguracion):  # Complementa Config
             etiqueta = TEXTOS.get(idioma, TEXTOS["es"])["seccion"]  # Traduce su nombre sin depender de claves inexistentes.
             self.lista_secciones.item(indice).setText(etiqueta)  # Evita mostrar la clave técnica en el menú.
             self.lista_secciones.item(indice).setToolTip(etiqueta)  # Mantiene la ayuda consistente.
+        actualizaciones = getattr(self, 'panel_actualizaciones', None)
+        if actualizaciones is not None:
+            actualizaciones.aplicar_idioma(idioma)
         return True  # Informa que se completó la actualización.
 
     def _recuperar_seccion_datos(self) -> None:
         if not self.preferencias_aplicacion.recordar_seccion_configuracion(): return  # Respeta la opción de no recordar la categoría.
-        if self._seccion_antes_de_abrir == self.CLAVE_SECCION_DATOS:
-            self.lista_secciones.setCurrentRow(self.claves_secciones.index(self.CLAVE_SECCION_DATOS))  # Reabre la nueva sección cuando fue la última utilizada.
+        if self._seccion_antes_de_abrir in (self.CLAVE_SECCION_DATOS, self.CLAVE_SECCION_ACTUALIZACIONES):
+            self.lista_secciones.setCurrentRow(self.claves_secciones.index(self._seccion_antes_de_abrir))
+
+    def showEvent(self, evento):
+        super().showEvent(evento)
+        # El coordinador único se instala después de construir VentanaPrincipal.
+        self.panel_actualizaciones.vincular_coordinador(getattr(self.parentWidget(), 'coordinador_actualizaciones', None))
+
+    def cerrar_para_actualizacion(self):
+        # Si hay cambios temporales, el usuario decide Aplicar/Aceptar o Cancelar.
+        if self.operacion_en_curso or self._obtener_todos_los_cambios_pendientes():
+            return False
+        self.accept()
+        return True
 
     def _cambiar_panel(self, indice: int) -> None:
         if not hasattr(self, "panel_restauracion") or not 0 <= indice < len(self.claves_secciones):

@@ -125,6 +125,8 @@ class CoordinadorActualizaciones(QObject):
         configuracion = getattr(ventana, "control_configuracion", None)
         if configuracion is not None:
             configuracion.gestor_tipografia.preparar_ventana(dialogo)
+        if isinstance(dialogo, VentanaInstalacion):
+            dialogo.preparar_geometria()
         dialogo.finished.connect(self._dialogo_finalizado)
         dialogo.open()  # Modalidad de ventana sin bucle exec anidado.
 

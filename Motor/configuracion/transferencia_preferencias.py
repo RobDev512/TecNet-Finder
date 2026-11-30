@@ -61,7 +61,7 @@ def _validar_seccion(nombre: str, datos: object) -> dict:  # Impide sobrescribir
             elif clave in CLAVES_FUENTE: valido = isinstance(valor, str) and 0 < len(valor.strip()) <= 120
             elif clave == "idioma_interfaz": valido = isinstance(valor, str) and valor in ("es", "en", "pt", "fr", "de", "la")
             elif clave == "ultimo_estado_ventana": valido = valor is None or valor in ("normal", "maximizada")
-            elif clave == "ultima_seccion_configuracion": valido = isinstance(valor, str) and valor in ("ventana", "editor", "resultados", "ia", "datos_preferencias")
+            elif clave == "ultima_seccion_configuracion": valido = isinstance(valor, str) and valor in ("ventana", "editor", "resultados", "ia", "datos_preferencias", "actualizaciones")
         elif nombre == "tema":
             if clave == "tema": valido = isinstance(valor, str) and valor in TEMAS
             elif clave == "origen": valido = isinstance(valor, str) and valor in ("sistema", "manual")

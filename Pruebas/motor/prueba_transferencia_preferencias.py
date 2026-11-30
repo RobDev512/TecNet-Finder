@@ -141,3 +141,15 @@ def prueba_rechaza_version_futura_y_archivo_demasiado_grande(tmp_path):
     with pytest.raises(ValueError): inspeccionar_preferencias(origen)  # Rechaza el formato.
     origen.write_text("x" * 300000, encoding="utf-8")  # Simula datos superiores al límite.
     with pytest.raises(ValueError): inspeccionar_preferencias(origen)  # No carga ni procesa el contenido enorme.
+
+
+def prueba_transfiere_ultima_seccion_actualizaciones(tmp_path):
+    raiz = tmp_path / "perfil"
+    raiz.mkdir()
+    (raiz / "preferencias_aplicacion.json").write_text('{"ultima_seccion_configuracion":"actualizaciones"}', encoding="utf-8")
+    archivo = tmp_path / "copia.json"
+    exportar_preferencias(archivo, directorio=raiz)
+    destino = tmp_path / "nuevo"
+    importar_preferencias(archivo, directorio=destino)
+    datos = json.loads((destino / "preferencias_aplicacion.json").read_text(encoding="utf-8"))
+    assert datos["ultima_seccion_configuracion"] == "actualizaciones"

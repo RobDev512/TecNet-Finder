@@ -70,11 +70,13 @@ class PreferenciasAplicacion:  # Centraliza todas las preferencias generales per
     SECCION_EDITOR = "editor"  # Identifica Editor.
     SECCION_RESULTADOS = "resultados"  # Identifica Resultados y navegación.
     SECCION_IA = "ia"  # Identifica Asistencia de IA.
+    SECCION_ACTUALIZACIONES = "actualizaciones"  # Identifica la gestión de actualizaciones.
     SECCIONES_CONFIGURACION_VALIDAS = {
         SECCION_VENTANA,
         SECCION_EDITOR,
         SECCION_RESULTADOS,
         SECCION_IA,
+        SECCION_ACTUALIZACIONES,
     }  # Limita las categorías recuperables.
 
     # ========================================================

@@ -43,6 +43,33 @@ def color_diagnostico_tema(paleta: dict, diagnostico) -> QColor:
     return color_categoria_tema(paleta, getattr(diagnostico, "categoria", ""))  # Utiliza después la categoría formal.
 
 
+def aplicar_botones_actualizaciones_configuracion(ventana: QWidget, paleta: dict) -> None:
+    # El estilo local del área desplazable puede ocultar el QSS general de los botones.
+    # Aplicar los estados directamente, sin modificar las casillas ni las demás categorías.
+    p = paleta
+    estilo = f"""
+        QPushButton#BotonAccionActualizaciones {{
+            background-color: {p['superficie']}; color: {p['texto']};
+            border: 1px solid {p['borde_fuerte']}; border-radius: 7px;
+            padding: 8px 14px; font-weight: bold;
+        }}
+        QPushButton#BotonAccionActualizaciones:enabled:hover {{
+            background-color: {p['superficie_hover']}; border-color: {p['acento']};
+        }}
+        QPushButton#BotonAccionActualizaciones:enabled:pressed {{
+            background-color: {p['superficie_presionada']}; border-color: {p['acento']};
+        }}
+        QPushButton#BotonAccionActualizaciones:disabled {{
+            background-color: {p['fondo_deshabilitado']}; color: {p['texto_deshabilitado']};
+            border-color: {p['borde_deshabilitado']};
+        }}
+    """
+    for boton in ventana.findChildren(QPushButton, "BotonAccionActualizaciones"):
+        boton.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
+        boton.setStyleSheet(estilo)
+        boton.setMinimumHeight(34)
+
+
 class AplicadorTemaComponentes(QWidget):  # Actúa como auxiliar persistente vinculado con la ventana principal.
 
     def __init__(self, ventana):
@@ -465,6 +492,7 @@ class AplicadorTemaComponentes(QWidget):  # Actúa como auxiliar persistente vin
 
         self._aplicar_casillas_configuracion(ventana)  # Fuerza un estado visual estable mediante :checked sin competir con las señales propias de cada casilla.
         self._aplicar_botones_administracion_ia(ventana)  # Recupera el aspecto real de Instalar y Desinstalar dentro de su página transparente.
+        aplicar_botones_actualizaciones_configuracion(ventana, p)  # Conserva el hover dentro del área desplazable.
         self._aplicar_separadores_un_pixel(ventana)  # Adapta los separadores rígidos.
 
     def _aplicar_casillas_configuracion(self, ventana: QWidget) -> None:

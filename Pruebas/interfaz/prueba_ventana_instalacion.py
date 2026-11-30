@@ -96,3 +96,14 @@ QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 '''
     proceso = subprocess.run([sys.executable, '-X', 'faulthandler', '-c', codigo], env={**os.environ, 'LOCALAPPDATA': str(tmp_path), 'QT_QPA_PLATFORM': 'offscreen'}, capture_output=True, text=True, timeout=20)
     assert proceso.returncode == 0, proceso.stdout + proceso.stderr
+
+
+
+def prueba_geometria_preparada_antes_de_abrir(crear_ventana):
+    ventana = crear_ventana(idioma="de")
+    ventana.setMinimumHeight(400)
+    ventana.preparar_geometria()
+    assert ventana.width() >= ventana.minimumSizeHint().width()
+    assert ventana.height() >= max(400, ventana.minimumSizeHint().height(),
+                                    ventana.layout().totalHeightForWidth(ventana.width()))
+    assert not ventana.isVisible()

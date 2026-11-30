@@ -34,7 +34,6 @@ class VentanaInstalacion(DialogoActualizaciones):
         self.setObjectName('VentanaInstalacion')
         self.setWindowTitle(self._t('titulo'))
         self.setMinimumWidth(510)
-        self.resize(620, 320)
         diseno = preparar_dialogo_con_barra(self, self.windowTitle(), margenes=(20, 18, 20, 18))
         if padre is not None:
             self.setWindowModality(Qt.WindowModality.WindowModal)
@@ -63,6 +62,20 @@ class VentanaInstalacion(DialogoActualizaciones):
         diseno.addLayout(acciones)
         self._aplicar_estilos()
         self.boton_despues.setFocus()
+        self.preparar_geometria()
+
+    def preparar_geometria(self):
+        # El texto envuelto necesita una altura calculada para el ancho real.
+        # Repetir después de aplicar tipografía, antes de abrir el diálogo nativo.
+        self.ensurePolished()
+        diseno = self.layout()
+        diseno.invalidate()
+        diseno.activate()
+        ancho = max(620, self.minimumWidth(), self.minimumSizeHint().width())
+        alto = max(320, self.minimumHeight(), self.minimumSizeHint().height(),
+                   self.sizeHint().height(), diseno.totalHeightForWidth(ancho))
+        self.resize(ancho, alto)
+
 
     def _t(self, clave):
         return self.traducciones.traducir('actualizaciones.' + clave)

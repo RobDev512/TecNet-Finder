@@ -154,3 +154,8 @@ def test_archivo_con_ambas_modalidades_activas_prioriza_panel_vlsm(tmp_path):  #
     preferencias_recargadas = PreferenciasAplicacion(tmp_path)  # Recupera la configuración para aplicar la regla de normalización definida por producción.
     assert preferencias_recargadas.advertencias_vlsm_visibles() is True  # Confirma que el panel integrado tenga prioridad ante la combinación inválida.
     assert preferencias_recargadas.advertencias_ventana_independiente() is False  # Comprueba que la modalidad independiente sea desactivada durante la lectura segura.
+
+def prueba_recuerda_seccion_actualizaciones(tmp_path):
+    preferencias = PreferenciasAplicacion(tmp_path)
+    assert preferencias.establecer_ultima_seccion_configuracion(PreferenciasAplicacion.SECCION_ACTUALIZACIONES)
+    assert PreferenciasAplicacion(tmp_path).ultima_seccion_configuracion() == 'actualizaciones'

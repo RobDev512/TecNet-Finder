@@ -14,7 +14,8 @@
 # ============================================================
 
 from shiboken6 import isValid
-from PySide6.QtCore import Slot
+from PySide6 import __version__ as VERSION_PYSIDE
+from PySide6.QtCore import Slot, qVersion
 
 import re  # Reconoce el formato estructurado de los registros de ejecución.
 
@@ -22,7 +23,6 @@ from PySide6.QtCore import QAbstractAnimation, QEasingCurve, QEvent, QObject, QP
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPalette, QPixmap  # Gestiona iconos y colores de los controles.
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QComboBox, QDialog, QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget  # Construye controles y tabla de registros.
 
-from Interfaz.actualizaciones.panel_actualizaciones import PanelActualizaciones
 from Interfaz.ventanas.marco_dialogo import preparar_dialogo_con_barra  # Integra la misma barra oficial utilizada por Diagnósticos.
 from Interfaz.ventanas.selector_niveles_registros import SelectorNivelesRegistros  # Reutiliza el selector redondeado de triplos para los niveles del registro.
 from Interfaz.apariencia.recursos_tema import ruta_marca  # Localiza los logotipos oficiales.
@@ -30,6 +30,7 @@ from Motor.configuracion.catalogo_temas import obtener_tema  # Recupera los colo
 from Motor.configuracion.preferencias_aplicacion import PreferenciasAplicacion  # Consulta el idioma confirmado del usuario.
 from Motor.configuracion.preferencias_tema import PreferenciasTema  # Consulta el tema visual confirmado.
 from Motor.configuracion.version_aplicacion import NOMBRE_ACTUALIZACION, NOMBRE_APLICACION, URL_REPOSITORIO, VERSION_ESTABLE, VERSION_VISIBLE  # Reutiliza los metadatos oficiales centralizados.
+from Motor.infraestructura.informacion_tecnica import crear_informacion_tecnica
 from Motor.infraestructura.registro import obtener_ruta_log  # Recupera la ubicación del registro de eventos.
 from Motor.internacionalizacion.gestor_traducciones import GestorTraducciones  # Traduce los textos mediante Recursos/Idiomas.
 
@@ -156,9 +157,6 @@ class VentanaMantenimiento(QDialog):  # Presenta información de estabilidad sin
         pestanas.currentChanged.connect(self._programar_ajuste_tabla)  # Corrige la primera distribución al cambiar de pestaña.
         pestanas.addTab(self._construir_informacion(), self._t("mantenimiento.pestana.informacion"))  # Crea la primera pestaña.
         pestanas.addTab(self._construir_registros(), self._t("mantenimiento.pestana.registros"))  # Crea la segunda pestaña.
-        coordinador = getattr(self.parentWidget(), 'coordinador_actualizaciones', None)
-        self.panel_actualizaciones = PanelActualizaciones(coordinador, self.traducciones.idioma, self)
-        pestanas.addTab(self.panel_actualizaciones, self.panel_actualizaciones._t('titulo'))
         diseno.addWidget(pestanas, 1)  # Entrega el espacio restante a las pestañas.
 
         acciones = QHBoxLayout()  # Separa el cierre del contenido.
@@ -248,6 +246,16 @@ class VentanaMantenimiento(QDialog):  # Presenta información de estabilidad sin
         acciones.addWidget(boton_copiar)  # Inserta la segunda acción.
         acciones.addStretch()  # Mantiene ambas acciones alineadas a la izquierda.
         datos.addLayout(acciones)  # Completa el panel informativo.
+
+        # Copia únicamente información técnica no sensible y conserva Copiar versión.
+        self.boton_copiar_tecnica = QPushButton(self._t("mantenimiento.tecnica.copiar"))
+        self.boton_copiar_tecnica.clicked.connect(self._copiar_informacion_tecnica)
+        datos.addWidget(self.boton_copiar_tecnica, 0, Qt.AlignmentFlag.AlignLeft)
+        self.estado_copia_tecnica = QLabel()
+        self.estado_copia_tecnica.setObjectName("MantenimientoTextoSecundario")
+        self.estado_copia_tecnica.setWordWrap(True)
+        datos.addWidget(self.estado_copia_tecnica)
+
 
         diseno.addWidget(acerca)  # Añade los detalles del producto a la pestaña Información.
         diseno.addStretch()  # Mantiene el contenido agrupado en la parte superior.
@@ -370,6 +378,13 @@ class VentanaMantenimiento(QDialog):  # Presenta información de estabilidad sin
 
     def _copiar_version(self) -> None:  # Copia la versión y denominación oficial de la actualización.
         QApplication.clipboard().setText(f"{NOMBRE_APLICACION} {VERSION_VISIBLE} — {NOMBRE_ACTUALIZACION}")  # Reutiliza la información centralizada.
+
+    @Slot()
+    def _copiar_informacion_tecnica(self) -> None:
+        texto = crear_informacion_tecnica(self.traducciones.idioma, self.colores['id'],
+                                         pyside=VERSION_PYSIDE, qt=qVersion())
+        QApplication.clipboard().setText(texto)
+        self.estado_copia_tecnica.setText(self._t("mantenimiento.tecnica.copiado"))
 
     # ========================================================
     # Apariencia y operaciones de mantenimiento

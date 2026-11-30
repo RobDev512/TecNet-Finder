@@ -5,6 +5,11 @@ from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QTabWidget
 from shiboken6 import isValid
 from Interfaz.ventanas.ventana_mantenimiento import VentanaMantenimiento
+from Interfaz.configuracion.ventana_configuracion_extendida import VentanaConfiguracionExtendida
+from AsistenteIA.infraestructura.gestor_componente_ia import GestorComponenteIA
+from AsistenteIA.infraestructura.gestor_ollama import GestorOllama
+from AsistenteIA.preferencias.preferencias_ia import PreferenciasIA
+from Motor.configuracion.preferencias_aplicacion import PreferenciasAplicacion
 from Interfaz.actualizaciones.ventana_actualizacion import VentanaActualizacion
 from Interfaz.actualizaciones.ventana_instalacion import VentanaInstalacion
 from Motor.actualizaciones.modelos import EstadoBusqueda
@@ -15,15 +20,18 @@ from Pruebas.interfaz.prueba_coordinador_actualizaciones import crear
 
 
 @pytest.fixture
-def abrir(crear, aplicacion_qt_compartida):
+def abrir(crear, aplicacion_qt_compartida, tmp_path):
     dialogos = []
     def construir(**opciones):
         ventana, c, llamadas = crear(**opciones)
         ventana.coordinador_actualizaciones = c
-        dialogo = VentanaMantenimiento(ventana)
+        componente = GestorComponenteIA(tmp_path)
+        dialogo = VentanaConfiguracionExtendida(
+            gestor_ollama=GestorOllama(componente_ia=componente), componente_ia=componente,
+            preferencias_ia=PreferenciasIA(tmp_path), asistencia_disponible_inicial=False,
+            preferencias_aplicacion=PreferenciasAplicacion(tmp_path), padre=ventana)
         dialogos.append(dialogo)
-        pestanas = dialogo.findChild(QTabWidget, 'MantenimientoPestanas')
-        pestanas.setCurrentWidget(dialogo.panel_actualizaciones)
+        dialogo.lista_secciones.setCurrentRow(dialogo.claves_secciones.index('actualizaciones'))
         dialogo.open()
         return dialogo, c, llamadas, dialogo.panel_actualizaciones
     yield construir
@@ -42,7 +50,9 @@ def abrir(crear, aplicacion_qt_compartida):
 
 def prueba_pestanas_y_preferencias(abrir):
     dialogo, c, _, panel = abrir()
-    assert dialogo.findChild(QTabWidget, 'MantenimientoPestanas').count() == 3
+    assert dialogo.claves_secciones.count('actualizaciones') == 1
+    assert dialogo.paneles.currentWidget().widget() is panel
+    assert dialogo.preferencias_aplicacion.ultima_seccion_configuracion() == 'actualizaciones'
     assert panel.opcion_inicio.isChecked()
     assert panel.opcion_inicio.text() == '✓'
     assert panel.opcion_inicio.objectName() == 'BotonPrincipal'
@@ -118,7 +128,7 @@ def prueba_busqueda_manual_error_conexion(abrir):
     assert panel._t('mant_resultado_error_conexion') in panel.estado.text()
 
 
-def prueba_recuperacion_fallida_permanece_en_mantenimiento(abrir, tmp_path):
+def prueba_recuperacion_fallida_permanece_en_configuracion(abrir, tmp_path):
     resultado = replace(_resultado(), estado=EstadoBusqueda.ERROR_CONEXION, release=None)
     dialogo, c, llamadas, panel = abrir(resultado=resultado)
     registro = RegistroInstalador(tmp_path / 'descargas')
@@ -134,16 +144,85 @@ def prueba_recuperacion_fallida_permanece_en_mantenimiento(abrir, tmp_path):
 
 def prueba_destruccion_con_refresco_y_apertura_pendientes(abrir, aplicacion_qt_compartida):
     dialogo, c, _, panel = abrir()
-    ajuste = dialogo._ajuste_mantenimiento
+    mantenimiento = VentanaMantenimiento(dialogo.parentWidget())
+    ajuste = mantenimiento._ajuste_mantenimiento
     panel._programar()
-    # Simular explícitamente un ajuste pendiente, sin depender del tiempo de apertura.
     ajuste._temporizador_apertura.start(0)
     assert panel._temporizador_refresco.isActive()
     assert ajuste._temporizador_apertura.isActive()
     dialogo.hide()
+    mantenimiento.hide()
     dialogo.deleteLater()
+    mantenimiento.deleteLater()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     assert not isValid(dialogo) and not isValid(panel) and not isValid(ajuste)
-    # El siguiente ciclo no debe ejecutar métodos de widgets ya destruidos.
     aplicacion_qt_compartida.processEvents()
     assert c.puede_operar_mantenimiento()
+
+
+def prueba_copia_informacion_tecnica(abrir, aplicacion_qt_compartida):
+    configuracion, _, _, _ = abrir()
+    dialogo = VentanaMantenimiento(configuracion.parentWidget())
+    try:
+        assert dialogo.findChild(QTabWidget, 'MantenimientoPestanas').count() == 2
+        assert not hasattr(dialogo, 'panel_actualizaciones')
+        dialogo.boton_copiar_tecnica.click()
+        texto = aplicacion_qt_compartida.clipboard().text()
+        assert texto.startswith("TecNet Finder v")
+        assert "Python:" in texto and "PySide6:" in texto and "Qt:" in texto
+        assert dialogo.estado_copia_tecnica.text() == dialogo._t("mantenimiento.tecnica.copiado")
+    finally:
+        dialogo.hide()
+        dialogo.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def prueba_aviso_no_cierra_configuracion_con_cambios_pendientes(abrir):
+    dialogo, c, llamadas, panel = abrir()
+    preferencias = dialogo.preferencias_temporales
+    preferencias.establecer_ajuste_linea_editor_activado(not preferencias.ajuste_linea_editor_activado())
+    assert dialogo._obtener_todos_los_cambios_pendientes()
+    panel.boton_buscar.click()
+    _esperar(lambda: c.aviso_pendiente())
+    _esperar(lambda: not panel._temporizador_cierre.isActive())
+    assert dialogo.isVisible() and c._dialogo is None
+    assert dialogo._obtener_todos_los_cambios_pendientes()
+    dialogo.reject()
+    _esperar(lambda: isinstance(c._dialogo, VentanaActualizacion))
+    assert not llamadas.descargas
+    c._dialogo.boton_despues.click()
+
+
+def prueba_traduce_panel_y_navegacion(abrir):
+    dialogo, _, _, panel = abrir()
+    assert dialogo._aplicar_idioma_visual('en')
+    indice = dialogo.claves_secciones.index('actualizaciones')
+    assert dialogo.lista_secciones.item(indice).text() == 'Updates'
+    assert panel.boton_buscar.text() == panel._t('mant_buscar')
+    assert panel.opcion_inicio.accessibleName() == panel._t('mant_inicio')
+
+
+def prueba_estilo_botones_actualizaciones_sigue_tema(abrir):
+    from PySide6.QtCore import Qt
+    from Interfaz.apariencia.aplicador_tema_componentes import aplicar_botones_actualizaciones_configuracion
+    from Motor.configuracion.catalogo_temas import obtener_tema
+
+    dialogo, _, _, panel = abrir()
+    botones = (panel.boton_buscar, panel.boton_omision, panel.boton_recuperar, panel.boton_olvidar)
+    estilo_casilla = panel.opcion_inicio.styleSheet()
+    estilo_aceptar = dialogo.boton_aceptar.styleSheet()
+    for tema in ('oscuro_oceano', 'claro_marfil'):
+        paleta = obtener_tema(tema)
+        aplicar_botones_actualizaciones_configuracion(dialogo, paleta)
+        for boton in botones:
+            assert boton.objectName() == 'BotonAccionActualizaciones'
+            assert boton.testAttribute(Qt.WidgetAttribute.WA_Hover)
+            estilo = boton.styleSheet()
+            assert ':enabled:hover' in estilo and ':enabled:pressed' in estilo
+            assert ':disabled' in estilo
+            assert paleta['superficie_hover'] in estilo
+            assert paleta['fondo_deshabilitado'] in estilo
+        assert panel.boton_buscar.isEnabled()
+        assert not panel.boton_omision.isEnabled()
+        assert panel.opcion_inicio.styleSheet() == estilo_casilla
+        assert dialogo.boton_aceptar.styleSheet() == estilo_aceptar
