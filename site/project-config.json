@@ -96,8 +96,8 @@
       },
       "nextRelease": {
         "kicker": "Siguiente etapa",
-        "title": "v1.3.1 · Language Lab",
-        "text": "Laboratorio independiente de expresiones: conversión infija, prefija y postfija, árbol de expresión y ejercicios; sin alterar el DSL de redes."
+        "title": "v1.3.1 · Update & Maintenance",
+        "text": "Actualizaciones integradas desde GitHub, descarga segura del instalador y mejoras del Centro de mantenimiento."
       },
       "footer": {
         "left": "TecNet Finder · Proyecto personal en evolución",

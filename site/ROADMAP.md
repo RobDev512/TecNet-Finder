@@ -5,7 +5,7 @@
 **Versión pública en GitHub:** [v1.3.0](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.0)
 **Última versión cerrada y publicada:** v1.3.0 — Código intermedio y triplos
 **Estado general:** v1.3.0 publicada e instalada en Windows; 399 pruebas automatizadas aprobadas y SHA-256 del instalador verificado.
-**Siguiente etapa planificada:** v1.3.1 — Language Lab (pendiente; v1.4.0 optimización y v2.0.0 código objeto continúan en el roadmap).
+**Siguiente etapa planificada:** v1.3.1 — Update & Maintenance (en desarrollo; v1.4.0 optimización y v1.5.0 código objeto continúan en el roadmap).
 
 > Cada versión debe cubrir una necesidad académica concreta y, además,
 > incorporar una mejora visible del producto.
@@ -237,24 +237,16 @@ Mantener las aportaciones del generador y del intérprete con comentarios en esp
 
 ---
 
-## v1.3.1 — Language Lab
+## v1.3.1 — Update & Maintenance
 
-**Estado:** Pendiente
+**Estado:** En desarrollo
 
-Complementar contenidos de notación infija, prefija y postfija sin alterar
-artificialmente el DSL principal.
+Mejorar la distribución, actualización y mantenimiento de TecNet Finder
+sin alterar el compilador principal ni su lenguaje.
 
 ### Función estrella
 
-Laboratorio independiente de expresiones.
-
-### Objetivos
-
-- Conversión infija/prefija/postfija.
-- Árbol de expresión.
-- Ejemplos automáticos.
-- Generación de ejercicios.
-- Copia rápida de resultados.
+Sistema integrado de actualizaciones desde GitHub.
 
 ### Actualizaciones desde GitHub
 
@@ -264,6 +256,15 @@ Laboratorio independiente de expresiones.
 - Agregar al Centro de mantenimiento una opción para buscar actualizaciones manualmente y consultar las novedades de la versión disponible.
 - Si el usuario acepta, descargar el instalador oficial, comprobar su integridad y preparar una actualización segura sin perder la configuración ni los archivos del usuario.
 - Evitar instalar o reiniciar la aplicación sin confirmación; si no hay internet o falla la descarga, permitir seguir trabajando y ofrecer la descarga manual.
+
+### Mejoras complementarias
+
+- Mostrar la fecha y el resultado de la última búsqueda de actualizaciones.
+- Permitir omitir una versión específica y volver a buscarla manualmente.
+- Copiar rápidamente información técnica de la aplicación para reportar errores.
+- Corregir el favicon faltante de la página pública.
+- Conservar el modelo local qwen2.5-coder:1.5b.
+- Mantener la compatibilidad con configuraciones e instalaciones anteriores.
 
 ---
 
@@ -310,7 +311,7 @@ Perfilador del compilador por fases.
 
 ---
 
-## v2.0.0 — Compiler Update
+## v1.5.0 — Compiler Update
 
 **Estado:** Pendiente
 
@@ -331,7 +332,39 @@ Mapa IR → ensamblador.
 
 ---
 
-## v2.1.0 — Workspace Update
+## v1.5.1 — Language Lab
+
+**Estado:** Pendiente
+
+Complementar contenidos de notación infija, prefija y postfija sin alterar
+artificialmente el DSL principal.
+
+### Función estrella
+
+Laboratorio independiente de expresiones.
+
+### Objetivos
+
+- Conversión infija/prefija/postfija.
+- Árbol de expresión.
+- Ejemplos automáticos.
+- Generación de ejercicios.
+- Copia rápida de resultados.
+
+### Ampliaciones educativas
+
+- Analizadores léxico y sintáctico independientes para expresiones.
+- Explicación paso a paso de las conversiones.
+- Visualización interactiva del árbol de expresión.
+- Evaluación de expresiones numéricas.
+- Ejercicios con niveles de dificultad.
+- Exportación del árbol y de los resultados.
+- Integración con los temas e idiomas de la aplicación.
+- Mantener el laboratorio separado del DSL principal y sin dependencia de IA.
+
+---
+
+## v1.6.0 — Workspace Update
 
 **Estado:** Pendiente
 
@@ -351,7 +384,28 @@ Sistema de proyectos TecNet Finder.
 
 ---
 
-## v2.2.0 — Learning Update
+## v1.6.1 — Recovery Update
+
+**Estado:** Pendiente
+
+Consolidar la estabilidad y recuperación del sistema de proyectos.
+
+### Función estrella
+
+Recuperación del espacio de trabajo.
+
+### Objetivos
+
+- Autoguardado configurable.
+- Recuperación de documentos después de cierres inesperados.
+- Respaldos locales de proyectos.
+- Restauración de versiones recientes.
+- Recuperación de pestañas y sesiones abiertas.
+- Confirmación antes de sustituir archivos originales.
+
+---
+
+## v1.7.0 — Learning Update
 
 **Estado:** Pendiente
 
@@ -372,7 +426,117 @@ Modo aprendizaje paso a paso.
 
 ---
 
-## v3.0.0 — Language Evolution
+## v1.7.1 — Challenge Update
+
+**Estado:** Pendiente
+
+Complementar el modo de aprendizaje con actividades interactivas.
+
+### Función estrella
+
+Sistema de retos académicos.
+
+### Objetivos
+
+- Ejercicios sobre las fases del compilador.
+- Niveles de dificultad.
+- Pistas y explicaciones.
+- Corrección automática de respuestas.
+- Seguimiento local del progreso.
+- Retos sobre código intermedio, optimización y código objeto.
+
+---
+
+## v1.8.0 — Network Studio
+
+**Estado:** Pendiente
+
+Ampliar las capacidades de planificación y visualización de redes
+sin convertir TecNet Finder en un simulador general de dispositivos.
+
+### Función estrella
+
+Diseñador y visualizador gráfico de redes.
+
+### Objetivos
+
+- Diagramas interactivos de redes y subredes.
+- Representación gráfica del espacio de direcciones IPv4.
+- Visualización de capacidad utilizada y disponible.
+- Detección visual de solapamientos.
+- Generación de código DSL desde formularios gráficos.
+- Exportación de diagramas y resultados.
+- Reutilización de los cálculos VLSM del compilador.
+
+---
+
+## v1.8.1 — Network Toolkit
+
+**Estado:** Pendiente
+
+Incorporar utilidades independientes para el estudio y cálculo de redes.
+
+### Función estrella
+
+Caja de herramientas de redes.
+
+### Objetivos
+
+- Calculadora CIDR.
+- Conversor binario y decimal de direcciones IPv4.
+- Calculadora de máscaras de subred.
+- Identificación de rangos especiales.
+- División de redes.
+- Agregación de redes compatibles.
+- Uso independiente del editor y del compilador.
+
+---
+
+## v1.9.0 — Developer Update
+
+**Estado:** Pendiente
+
+Facilitar la automatización y la integración de TecNet Finder
+con otras herramientas y aplicaciones.
+
+### Función estrella
+
+Interfaz de línea de comandos (CLI).
+
+### Objetivos
+
+- Compilación sin interfaz gráfica.
+- Procesamiento de archivos por lotes.
+- Exportación estructurada de resultados en JSON.
+- Códigos de salida para automatizaciones.
+- Documentación de una API pública de Python.
+- Ejemplos de integración con otros programas.
+
+---
+
+## v1.9.1 — Foundation Update
+
+**Estado:** Pendiente
+
+Preparar la arquitectura para la siguiente generación del lenguaje.
+
+### Función estrella
+
+Consolidación de la plataforma antes de Language Evolution.
+
+### Objetivos
+
+- Reducir deuda técnica.
+- Consolidar los módulos existentes.
+- Comprobar compatibilidad de proyectos y configuraciones.
+- Ampliar las pruebas de regresión.
+- Preparar mecanismos de versionado del DSL.
+- Diseñar estrategias de compatibilidad y migración.
+- Evitar cambios incompatibles en la gramática durante esta versión.
+
+---
+
+## v2.0.0 — Language Evolution
 
 **Estado:** Visión
 
@@ -396,11 +560,31 @@ Nueva sintaxis orientada a redes y subredes.
 
 **Unidad terminada → revisión de la maestra → release estable → siguiente unidad.**
 
+## Convención de versiones
+
+TecNet Finder utiliza una convención propia de numeración inspirada en SemVer.
+
+- `x.0.0`: nueva generación del lenguaje o cambios fundamentales.
+- `x.y.0`: nueva etapa funcional importante.
+- `x.y.1`: ampliación complementaria de la etapa.
+- `x.y.2` y posteriores: estabilización y correcciones adicionales.
+
+Esta convención permite organizar las ampliaciones del proyecto,
+aunque no corresponde estrictamente al versionado semántico estándar.
+
+## Etapas de evolución
+
+- Hasta v1.5.0: consolidación académica de Lenguajes y Autómatas II.
+- Desde v1.5.1 hasta v1.9.1: ampliación del producto y herramientas educativas.
+- Desde v2.0.0: evolución del DSL principal.
+
 ## Prioridades
 
-- Mantener v1.3.0 como versión estable publicada; las funciones de optimización y código objeto pertenecen a versiones posteriores.
-- Mantener enlazada la descarga publicada en GitHub Releases y sus verificaciones.
-- Desde v1.3.0, cada versión debe tener una función estrella visible.
+- Mantener v1.3.0 como versión estable publicada hasta cerrar v1.3.1.
+- Mantener enlazadas las descargas oficiales y sus verificaciones.
+- Conservar una función estrella visible por versión.
+- Completar primero los contenidos académicos del compilador.
 - Mantener separadas las herramientas educativas del DSL principal.
-- No definir todavía la arquitectura objetivo de v2.0.0.
-- Mantener v3.0.0 como evolución posterior al semestre.
+- No definir todavía la arquitectura objetivo del código objeto de v1.5.0.
+- Posponer Language Lab hasta después del cierre académico.
+- Reservar v2.0.0 para la evolución de la gramática principal.
