@@ -1,0 +1,18 @@
+{
+  "actualizaciones.titulo": "Actualizaciones",
+  "actualizaciones.disponible": "Nueva actualización disponible",
+  "actualizaciones.instalada": "Versión instalada",
+  "actualizaciones.publicada": "Versión disponible",
+  "actualizaciones.tamano": "Tamaño del instalador",
+  "actualizaciones.tamano_desconocido": "No disponible",
+  "actualizaciones.notas": "Novedades de esta versión",
+  "actualizaciones.sin_notas": "No se publicaron notas para esta versión.",
+  "actualizaciones.descargar": "Descargar actualización",
+  "actualizaciones.despues": "Recordar más tarde",
+  "actualizaciones.omitir": "Omitir esta versión",
+  "actualizaciones.publicacion": "Ver publicación oficial",
+  "actualizaciones.sin_verificacion": "No hay un instalador verificable. Puedes consultar la publicación oficial.",
+  "actualizaciones.error_enlace": "No se pudo abrir la publicación oficial.",
+  "actualizaciones.cerrar": "Cerrar",
+  "actualizaciones.seguridad": "El instalador se verificará antes de poder ejecutarse."
+}

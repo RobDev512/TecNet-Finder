@@ -1,0 +1,18 @@
+{
+  "actualizaciones.titulo": "Mises à jour",
+  "actualizaciones.disponible": "Nouvelle mise à jour disponible",
+  "actualizaciones.instalada": "Version installée",
+  "actualizaciones.publicada": "Version disponible",
+  "actualizaciones.tamano": "Taille du programme d’installation",
+  "actualizaciones.tamano_desconocido": "Indisponible",
+  "actualizaciones.notas": "Nouveautés de cette version",
+  "actualizaciones.sin_notas": "Aucune note de version n’a été publiée.",
+  "actualizaciones.descargar": "Télécharger la mise à jour",
+  "actualizaciones.despues": "Me rappeler plus tard",
+  "actualizaciones.omitir": "Ignorer cette version",
+  "actualizaciones.publicacion": "Voir la publication officielle",
+  "actualizaciones.sin_verificacion": "Aucun programme d’installation vérifiable n’est disponible. Consultez la publication officielle.",
+  "actualizaciones.error_enlace": "Impossible d’ouvrir la publication officielle.",
+  "actualizaciones.cerrar": "Fermer",
+  "actualizaciones.seguridad": "Le programme d’installation sera vérifié avant de pouvoir être exécuté."
+}

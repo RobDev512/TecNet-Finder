@@ -1,0 +1,18 @@
+{
+  "actualizaciones.titulo": "Aktualisierungen",
+  "actualizaciones.disponible": "Neue Aktualisierung verfügbar",
+  "actualizaciones.instalada": "Installierte Version",
+  "actualizaciones.publicada": "Verfügbare Version",
+  "actualizaciones.tamano": "Größe des Installationsprogramms",
+  "actualizaciones.tamano_desconocido": "Nicht verfügbar",
+  "actualizaciones.notas": "Neuerungen dieser Version",
+  "actualizaciones.sin_notas": "Es wurden keine Versionshinweise veröffentlicht.",
+  "actualizaciones.descargar": "Aktualisierung herunterladen",
+  "actualizaciones.despues": "Später erinnern",
+  "actualizaciones.omitir": "Diese Version überspringen",
+  "actualizaciones.publicacion": "Offizielle Veröffentlichung ansehen",
+  "actualizaciones.sin_verificacion": "Kein überprüfbares Installationsprogramm verfügbar. Die offizielle Veröffentlichung kann aufgerufen werden.",
+  "actualizaciones.error_enlace": "Die offizielle Veröffentlichung konnte nicht geöffnet werden.",
+  "actualizaciones.cerrar": "Schließen",
+  "actualizaciones.seguridad": "Das Installationsprogramm wird vor der Ausführung überprüft."
+}

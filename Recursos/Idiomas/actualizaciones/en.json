@@ -1,0 +1,18 @@
+{
+  "actualizaciones.titulo": "Updates",
+  "actualizaciones.disponible": "New update available",
+  "actualizaciones.instalada": "Installed version",
+  "actualizaciones.publicada": "Available version",
+  "actualizaciones.tamano": "Installer size",
+  "actualizaciones.tamano_desconocido": "Unavailable",
+  "actualizaciones.notas": "What’s new",
+  "actualizaciones.sin_notas": "No release notes were published.",
+  "actualizaciones.descargar": "Download update",
+  "actualizaciones.despues": "Remind me later",
+  "actualizaciones.omitir": "Skip this version",
+  "actualizaciones.publicacion": "View official release",
+  "actualizaciones.sin_verificacion": "No verifiable installer is available. You can view the official release.",
+  "actualizaciones.error_enlace": "Could not open the official release.",
+  "actualizaciones.cerrar": "Close",
+  "actualizaciones.seguridad": "The installer will be verified before it can be run."
+}

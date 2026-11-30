@@ -1,0 +1,18 @@
+{
+  "actualizaciones.titulo": "Renovationes",
+  "actualizaciones.disponible": "Nova renovatio praesto est",
+  "actualizaciones.instalada": "Versio instituta",
+  "actualizaciones.publicada": "Versio praesto",
+  "actualizaciones.tamano": "Magnitudo programmatis institutionis",
+  "actualizaciones.tamano_desconocido": "Non praesto",
+  "actualizaciones.notas": "Nova huius versionis",
+  "actualizaciones.sin_notas": "Nullae notae huius versionis editae sunt.",
+  "actualizaciones.descargar": "Renovationem depromere",
+  "actualizaciones.despues": "Postea admonere",
+  "actualizaciones.omitir": "Hanc versionem praeterire",
+  "actualizaciones.publicacion": "Editionem publicam inspicere",
+  "actualizaciones.sin_verificacion": "Programma institutionis verificabile non praesto est. Editionem publicam inspicere potes.",
+  "actualizaciones.error_enlace": "Editio publica aperiri non potuit.",
+  "actualizaciones.cerrar": "Claudere",
+  "actualizaciones.seguridad": "Programma institutionis ante exsecutionem verificabitur."
+}
