@@ -1,5 +1,5 @@
 ﻿#define MyAppName "TecNet Finder"
-#define MyAppVersion "1.3.0"
+#define MyAppVersion "1.3.1"
 #define MyAppPublisher "RobDev512"
 #define MyAppExeName "TecNetFinder.exe"
 
@@ -19,7 +19,7 @@ DefaultDirName={localappdata}\Programs\TecNet Finder
 DefaultGroupName=TecNet Finder
 UninstallDisplayIcon={app}\{#MyAppExeName}
 OutputDir={#MyAppOutputDir}
-OutputBaseFilename=TecNet Finder {#MyAppVersion} Setup
+OutputBaseFilename=TecNet.Finder.{#MyAppVersion}.Setup
 SetupIconFile=..\Recursos\Marca\LogoTNF.ico
 Compression=lzma2
 SolidCompression=yes

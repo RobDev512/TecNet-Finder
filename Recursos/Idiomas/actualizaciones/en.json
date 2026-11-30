@@ -81,7 +81,7 @@
   "actualizaciones.mant_no_operacion": "The operation could not be completed. Wait for the current task or try again.",
   "actualizaciones.mant_guardado": "Changes saved.",
   "actualizaciones.mant_resultado_actualizacion_disponible": "Update available",
-  "actualizaciones.mant_resultado_sin_actualizacion": "You have the latest stable version.",
+  "actualizaciones.mant_resultado_sin_actualizacion": "No newer stable version is available.",
   "actualizaciones.mant_resultado_sin_release_estable": "No stable release found.",
   "actualizaciones.mant_resultado_error_conexion": "Could not connect to GitHub.",
   "actualizaciones.mant_resultado_error_servicio": "GitHub could not respond correctly.",

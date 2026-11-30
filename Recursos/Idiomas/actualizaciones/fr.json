@@ -81,7 +81,7 @@
   "actualizaciones.mant_no_operacion": "L’opération a échoué. Attendez la fin de la tâche en cours ou réessayez.",
   "actualizaciones.mant_guardado": "Modifications enregistrées.",
   "actualizaciones.mant_resultado_actualizacion_disponible": "Mise à jour disponible",
-  "actualizaciones.mant_resultado_sin_actualizacion": "Vous disposez de la dernière version stable.",
+  "actualizaciones.mant_resultado_sin_actualizacion": "Aucune version stable plus récente n’est disponible.",
   "actualizaciones.mant_resultado_sin_release_estable": "Aucune version stable publiée.",
   "actualizaciones.mant_resultado_error_conexion": "Connexion à GitHub impossible.",
   "actualizaciones.mant_resultado_error_servicio": "GitHub n’a pas répondu correctement.",

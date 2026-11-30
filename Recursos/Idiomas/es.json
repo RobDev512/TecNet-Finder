@@ -561,7 +561,7 @@
     "mantenimiento.estado.descripcion": "El registro de eventos está disponible.",
     "mantenimiento.version.titulo": "Versión actual",
     "mantenimiento.actualizacion.titulo": "Novedades de esta versión",
-    "mantenimiento.actualizacion.descripcion": "Generación, ejecución y comprobación de triplos para redes VLSM.",
+    "mantenimiento.actualizacion.descripcion": "Actualizaciones integradas desde GitHub y mejoras de mantenimiento.",
     "acerca.titulo": "Acerca de TecNet Finder",
     "acerca.descripcion": "Compilador educativo para instrucciones de redes IPv4 y cálculos VLSM.",
     "acerca.version_estable": "Versión estable",

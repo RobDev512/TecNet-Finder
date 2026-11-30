@@ -81,7 +81,7 @@
   "actualizaciones.mant_no_operacion": "Não foi possível concluir a operação. Aguarde a tarefa atual ou tente novamente.",
   "actualizaciones.mant_guardado": "Alterações salvas.",
   "actualizaciones.mant_resultado_actualizacion_disponible": "Atualização disponível",
-  "actualizaciones.mant_resultado_sin_actualizacion": "Você tem a versão estável mais recente.",
+  "actualizaciones.mant_resultado_sin_actualizacion": "Não há uma versão estável mais recente.",
   "actualizaciones.mant_resultado_sin_release_estable": "Nenhuma publicação estável.",
   "actualizaciones.mant_resultado_error_conexion": "Não foi possível conectar ao GitHub.",
   "actualizaciones.mant_resultado_error_servicio": "O GitHub não respondeu corretamente.",

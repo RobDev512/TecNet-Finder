@@ -81,7 +81,7 @@
   "actualizaciones.mant_no_operacion": "Der Vorgang konnte nicht abgeschlossen werden. Warten Sie auf die aktuelle Aufgabe oder versuchen Sie es erneut.",
   "actualizaciones.mant_guardado": "Änderungen gespeichert.",
   "actualizaciones.mant_resultado_actualizacion_disponible": "Update verfügbar",
-  "actualizaciones.mant_resultado_sin_actualizacion": "Sie haben die neueste stabile Version.",
+  "actualizaciones.mant_resultado_sin_actualizacion": "Keine neuere stabile Version verfügbar.",
   "actualizaciones.mant_resultado_sin_release_estable": "Keine stabile Veröffentlichung gefunden.",
   "actualizaciones.mant_resultado_error_conexion": "Verbindung zu GitHub fehlgeschlagen.",
   "actualizaciones.mant_resultado_error_servicio": "GitHub konnte nicht korrekt antworten.",

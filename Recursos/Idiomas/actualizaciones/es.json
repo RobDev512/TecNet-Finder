@@ -81,7 +81,7 @@
   "actualizaciones.mant_no_operacion": "No se pudo realizar la operación. Espera a que termine la tarea actual o inténtalo de nuevo.",
   "actualizaciones.mant_guardado": "Cambios guardados.",
   "actualizaciones.mant_resultado_actualizacion_disponible": "Actualización disponible",
-  "actualizaciones.mant_resultado_sin_actualizacion": "Ya tienes la última versión estable.",
+  "actualizaciones.mant_resultado_sin_actualizacion": "No hay una versión estable más reciente.",
   "actualizaciones.mant_resultado_sin_release_estable": "No hay publicación estable.",
   "actualizaciones.mant_resultado_error_conexion": "No se pudo conectar con GitHub.",
   "actualizaciones.mant_resultado_error_servicio": "GitHub no pudo responder correctamente.",

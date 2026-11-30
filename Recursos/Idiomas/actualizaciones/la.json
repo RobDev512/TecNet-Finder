@@ -81,7 +81,7 @@
   "actualizaciones.mant_no_operacion": "Operatio perfici non potuit. Exspecta opus praesens aut iterum conare.",
   "actualizaciones.mant_guardado": "Mutationes servatae sunt.",
   "actualizaciones.mant_resultado_actualizacion_disponible": "Renovatio praesto est",
-  "actualizaciones.mant_resultado_sin_actualizacion": "Versionem stabilem recentissimam habes.",
+  "actualizaciones.mant_resultado_sin_actualizacion": "Nulla versio stabilis recentior praesto est.",
   "actualizaciones.mant_resultado_sin_release_estable": "Nulla editio stabilis inventa est.",
   "actualizaciones.mant_resultado_error_conexion": "Conexio ad GitHub defecit.",
   "actualizaciones.mant_resultado_error_servicio": "GitHub recte respondere non potuit.",
