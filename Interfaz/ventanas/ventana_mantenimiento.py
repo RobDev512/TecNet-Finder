@@ -13,6 +13,9 @@
 # No modifica las fases internas del compilador.
 # ============================================================
 
+from shiboken6 import isValid
+from PySide6.QtCore import Slot
+
 import re  # Reconoce el formato estructurado de los registros de ejecución.
 
 from PySide6.QtCore import QAbstractAnimation, QEasingCurve, QEvent, QObject, QPropertyAnimation, Qt, QTimer, QUrl  # Proporciona animación, eventos y rutas locales.
@@ -45,7 +48,17 @@ class DesplazamientoSuave(QObject):  # Anima la rueda del mouse sin interferir c
         area.viewport().installEventFilter(self)  # Intercepta solo la rueda sobre el contenido.
 
     def eventFilter(self, objeto, evento):  # Conserva el comportamiento nativo de touchpads y teclas modificadoras.
-        if objeto is self.area.viewport() and evento.type() == QEvent.Type.Wheel:
+        # Ignora eventos ajenos a la rueda durante la destruccion.
+        if evento.type() != QEvent.Type.Wheel:
+            return False
+
+        area = getattr(self, "area", None)
+
+        # No accede a controles nativos que ya fueron destruidos.
+        if area is None or not isValid(area):
+            return False
+
+        if objeto is area.viewport():
             if evento.modifiers() or not evento.pixelDelta().isNull(): return super().eventFilter(objeto, evento)  # Respeta zoom, Shift y desplazamiento preciso.
             pasos = evento.angleDelta().y() / 120  # Convierte la rueda convencional en pasos independientes de la plataforma.
             barra = self.area.verticalScrollBar()  # Obtiene el desplazamiento actual.
@@ -83,11 +96,16 @@ class VentanaMantenimiento(QDialog):  # Presenta información de estabilidad sin
 
     def showEvent(self, evento) -> None:  # Espera a que el gestor de apariencia termine la preparación inicial de Qt.
         super().showEvent(evento)  # Conserva el comportamiento habitual de aparición.
-        QTimer.singleShot(0, self._finalizar_apertura)  # Programa una corrección visual sin bloquear la ventana.
+        QTimer.singleShot(0, self, self._finalizar_apertura)  # Programa una corrección visual sin bloquear la ventana.
 
     def _finalizar_apertura(self) -> None:  # Conserva la reaplicación temática anterior y estabiliza la tabla.
         self._aplicar_estilos()  # Mantiene los colores correctos después del gestor global de temas.
-        QTimer.singleShot(0, self._ajustar_tabla_inicial)  # Recalcula la geometría después del cambio de estilos.
+        QTimer.singleShot(0, self, self._ajustar_tabla_inicial)  # Recalcula la geometría después del cambio de estilos.
+
+    @Slot(int)
+    def _programar_ajuste_tabla(self, _indice: int) -> None:
+        # Vincula el ajuste diferido con la vida del dialogo.
+        QTimer.singleShot(0, self, self._ajustar_tabla_inicial)
 
     def _ajustar_tabla_inicial(self) -> None:  # Repinta encabezados y contenido después de que finaliza el primer layout.
         self.tabla_registros.horizontalHeader().viewport().update()  # Redibuja los encabezados completos.
@@ -134,7 +152,7 @@ class VentanaMantenimiento(QDialog):  # Presenta información de estabilidad sin
 
         pestanas = QTabWidget()  # Separa la información de los registros.
         pestanas.setObjectName("MantenimientoPestanas")  # Permite tematizar únicamente este control.
-        pestanas.currentChanged.connect(lambda _indice: QTimer.singleShot(0, self._ajustar_tabla_inicial))  # Corrige la primera distribución al cambiar de pestaña.
+        pestanas.currentChanged.connect(self._programar_ajuste_tabla)  # Corrige la primera distribución al cambiar de pestaña.
         pestanas.addTab(self._construir_informacion(), self._t("mantenimiento.pestana.informacion"))  # Crea la primera pestaña.
         pestanas.addTab(self._construir_registros(), self._t("mantenimiento.pestana.registros"))  # Crea la segunda pestaña.
         diseno.addWidget(pestanas, 1)  # Entrega el espacio restante a las pestañas.

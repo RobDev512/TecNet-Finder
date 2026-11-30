@@ -19,6 +19,8 @@
 # evitar reconstruir todos sus controles al pulsar el engrane.
 # ============================================================
 
+from shiboken6 import isValid
+
 from PySide6.QtCore import QEvent, QObject, QPoint, QTimer, Qt  # Permite observar cambios, temporizar acciones y manejar geometría.
 from PySide6.QtWidgets import QPlainTextEdit, QPushButton  # Proporciona el ajuste de línea y el botón flotante.
 
@@ -44,6 +46,7 @@ class ControlConfiguracion(QObject):  # Coordina Configuración sin intervenir e
         preferencias_aplicacion: PreferenciasAplicacion | None = None,
     ):
         super().__init__(ventana)  # Vincula el controlador con la ventana principal.
+        self._cerrando = False
         self.ventana = ventana  # Conserva acceso al editor y paneles.
         self.gestor_ollama = gestor_ollama  # Reutiliza el servidor local.
         self.componente_ia = componente_ia  # Reutiliza la instalación detectada.
@@ -108,29 +111,74 @@ class ControlConfiguracion(QObject):  # Coordina Configuración sin intervenir e
         self.boton_reabrir_advertencias.setEnabled(False)  # Impide utilizarlo sin compilación.
         self.boton_reabrir_advertencias.hide()  # Evita mostrar una acción todavía inútil.
         self.boton_reabrir_advertencias.clicked.connect(self._reabrir_ventana_advertencias)  # Recupera errores y advertencias sin recompilar.
+        self._panel_observado = panel
+        self._barra_observada = panel.tabBar()
         panel.installEventFilter(self)  # Permite recolocar el botón.
-        panel.tabBar().installEventFilter(self)  # Permite reajustarlo con la barra.
+        self._barra_observada.installEventFilter(self)  # Permite reajustarlo con la barra.
         panel.currentChanged.connect(self._al_cambiar_vista_resultados)  # Actualiza su disponibilidad.
         panel.pestanas_salida.currentChanged.connect(self._al_cambiar_vista_resultados)  # Atiende también subpestañas.
-        QTimer.singleShot(0, self._posicionar_boton_reabrir_advertencias)  # Espera la geometría definitiva.
+        QTimer.singleShot(0, self, self._posicionar_boton_reabrir_advertencias)  # Espera la geometría definitiva.
 
     def eventFilter(self, objeto, evento) -> bool:
-        panel = self.ventana.panel_resultados  # Recupera el panel de referencia.
+        # Evita acceder a objetos durante su destruccion.
+        if getattr(self, "_cerrando", True):
+            return False
 
-        if objeto in (panel, panel.tabBar()) and evento.type() in (
+        if evento.type() not in (
             QEvent.Type.Resize,
             QEvent.Type.Show,
             QEvent.Type.Move,
             QEvent.Type.LayoutRequest,
         ):
+            return False
+
+        panel = getattr(self, "_panel_observado", None)
+        barra = getattr(self, "_barra_observada", None)
+
+        if panel is None or not isValid(panel):
+            return False
+
+        if barra is None or not isValid(barra):
+            return False
+
+        if objeto is panel or objeto is barra:
             QTimer.singleShot(
                 0,
+                self,
                 self._posicionar_boton_reabrir_advertencias,
-            )  # Recalcula la posición.
+            )
 
-        return super().eventFilter(objeto, evento)  # Conserva los demás eventos.
+        return False
+
+    def finalizar_filtros(self) -> None:
+        # Retira los filtros antes de destruir la interfaz.
+        self._cerrando = True
+
+        for objeto in (
+            getattr(self, "_panel_observado", None),
+            getattr(self, "_barra_observada", None),
+        ):
+            if objeto is not None and isValid(objeto):
+                objeto.removeEventFilter(self)
 
     def _posicionar_boton_reabrir_advertencias(self) -> None:
+        if getattr(self, "_cerrando", True):
+            return
+
+        panel = getattr(self, "_panel_observado", None)
+        barra = getattr(self, "_barra_observada", None)
+
+        if panel is None or not isValid(panel):
+            return
+
+        if barra is None or not isValid(barra):
+            return
+
+        boton = self.boton_reabrir_advertencias
+
+        if boton is None or not isValid(boton):
+            return
+
         if self.boton_reabrir_advertencias is None:
             return  # Evita trabajar antes de construirlo.
 
@@ -149,11 +197,11 @@ class ControlConfiguracion(QObject):  # Coordina Configuración sin intervenir e
         self.boton_reabrir_advertencias.raise_()  # Mantiene el control encima.
 
     def _al_cambiar_vista_resultados(self, _indice: int) -> None:
+        if getattr(self, "_cerrando", True):
+            return
+
         self._actualizar_boton_reabrir_advertencias()  # Recalcula disponibilidad.
-        QTimer.singleShot(
-            0,
-            self._posicionar_boton_reabrir_advertencias,
-        )  # Reafirma la posición.
+        QTimer.singleShot(0, self, self._posicionar_boton_reabrir_advertencias)  # Reafirma la posición.
 
     def _viendo_pestana_errores_advertencias(self) -> bool:
         panel = self.ventana.panel_resultados  # Recupera ambas capas de pestañas.
@@ -336,10 +384,7 @@ class ControlConfiguracion(QObject):  # Coordina Configuración sin intervenir e
             self._cerrar_ventana_advertencias_actual()  # Retira una ventana abierta cuando la modalidad queda desactivada.
 
         self._actualizar_boton_reabrir_advertencias()  # Actualiza disponibilidad.
-        QTimer.singleShot(
-            0,
-            self._posicionar_boton_reabrir_advertencias,
-        )  # Reafirma su posición.
+        QTimer.singleShot(0, self, self._posicionar_boton_reabrir_advertencias)  # Reafirma su posición.
 
     def _aplicar_cerrar_ventana_al_navegar(self, cerrar: bool) -> None:
         self.cerrar_ventana_advertencias_al_navegar = bool(cerrar)  # Conserva la preferencia existente para cualquier diagnóstico navegable.
@@ -410,10 +455,7 @@ class ControlConfiguracion(QObject):  # Coordina Configuración sin intervenir e
             f"Advertencias: {cantidad_advertencias}"
         )  # Resume el contenido disponible.
 
-        QTimer.singleShot(
-            0,
-            self._posicionar_boton_reabrir_advertencias,
-        )  # Mantiene su posición.
+        QTimer.singleShot(0, self, self._posicionar_boton_reabrir_advertencias)  # Mantiene su posición.
 
     def _mostrar_ventana_advertencias_si_corresponde(self, resultado) -> None:
         diagnosticos = self._obtener_diagnosticos_reabribles(resultado)  # Obtiene errores y advertencias compatibles.

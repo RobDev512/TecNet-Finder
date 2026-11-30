@@ -166,6 +166,7 @@ def iniciar_aplicacion() -> int:  # Construye los componentes y ejecuta el ciclo
         _guardar_estado_final_ventana(ventana, preferencias_aplicacion)  # Guarda el estado recuperable del usuario.
         return resultado_aplicacion  # Devuelve el resultado producido por Qt.
     finally:  # Libera los recursos compartidos, incluso cuando el ciclo termina con errores.
+        ventana.control_configuracion.finalizar_filtros()
         gestor_ollama.detener()  # Detiene el runtime local administrado por TecNet Finder.
         servidor_instancia.close()  # Deja de escuchar conexiones nuevas.
         QLocalServer.removeServer(NOMBRE_SERVIDOR_INSTANCIA)  # Libera el identificador de instancia única.

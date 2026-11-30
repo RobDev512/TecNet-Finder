@@ -9,6 +9,9 @@
 # instrucción original sin alterar la numeración de triplos.
 # ============================================================
 
+import weakref
+from shiboken6 import isValid
+
 import re  # Permite reconocer logaritmos, redondeos y potencias dentro de las comprobaciones.
 from html import escape  # Protege el texto de cada operación antes de presentarlo con formato enriquecido.
 
@@ -103,7 +106,7 @@ class ListaOpcionesTriplos(QListView):  # Identifica la opción bajo el cursor s
 class DelegadoOpcionesTriplos(QStyledItemDelegate):  # Dibuja colores independientes para selección y hover.
     def __init__(self, selector, padre=None):
         super().__init__(padre)  # Reutiliza el mecanismo de delegados de Qt.
-        self.selector = selector  # Consulta la opción efectivamente elegida en el QComboBox.
+        self._referencia_selector = weakref.ref(selector)  # Consulta la opción efectivamente elegida en el QComboBox.
         self.color_normal = QColor('#172a36')  # Mantiene un respaldo hasta aplicar la paleta del tema.
         self.color_seleccion = QColor('#74c7ec')  # Reserva el azul de acento para la opción elegida.
         self.color_hover = QColor('#325a70')  # Utiliza un azul más discreto mientras se desplaza el mouse.
@@ -111,9 +114,17 @@ class DelegadoOpcionesTriplos(QStyledItemDelegate):  # Dibuja colores independie
         self.texto_seleccion = QColor('#101820')  # Permite leer el fondo resaltado.
 
     def colores_fila(self, fila: int):
-        if fila == self.selector.currentIndex():
+        selector = self._referencia_selector()
+
+        # Evita consultar un selector que ya fue destruido.
+        if selector is None or not isValid(selector):
+            return self.color_normal, self.texto_normal
+
+        if fila == selector.currentIndex():
             return self.color_seleccion, self.texto_seleccion  # La selección permanece resaltada aunque se mueva el cursor.
-        if fila == self.selector.vista_opciones.fila_hover:
+        vista = getattr(selector, "vista_opciones", None)
+
+        if vista is not None and isValid(vista) and fila == vista.fila_hover:
             return self.color_hover, self.texto_normal  # El hover utiliza otro tono sin confirmar la opción.
         return self.color_normal, self.texto_normal  # Las demás opciones conservan el color del panel.
 
