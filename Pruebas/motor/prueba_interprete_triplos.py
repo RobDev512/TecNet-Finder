@@ -109,3 +109,29 @@ def prueba_red_ipv4_invalida():  # Comprueba red ipv4 invalida mediante un caso 
     codigo.agregar("INICIAR_RED", "192.168.1.10", "/24")  # Agrega la operación y conserva su origen o referencia.
     with pytest.raises(ValueError, match="red IPv4 válida"):  # Exige que el dato inválido sea rechazado con la excepción esperada.
         InterpreteTriplos().ejecutar(codigo)  # Ejecuta la operación necesaria para la prueba o el procesamiento.
+
+
+@pytest.mark.parametrize("hosts, tamano", [(1, 4), (2, 4), (3, 8), (30, 32), (31, 64), (50, 64), (16777214, 16777216)])
+def prueba_solicitud_constante_equivale_a_triplos_originales(hosts, tamano):
+    # Contrasta las operaciones de red, no los índices de ambas secuencias.
+    original = GeneradorTriplos().generar([BloqueRed("10.0.0.0", "/8", [hosts], "Red", 1)])
+    compacto = ResultadoIntermedio()
+    inicio = compacto.agregar("INICIAR_RED", "10.0.0.0", "/8", origen=original.triplos[0].origen)
+    solicitud = compacto.agregar("SOLICITUD", hosts, tamano, origen=original.triplos[5].origen)
+    asignacion = compacto.agregar("ASIGNAR_VLSM", ReferenciaTriplo(inicio.indice), ReferenciaTriplo(solicitud.indice), origen=original.triplos[6].origen)
+    compacto.agregar("SIGUIENTE_CURSOR", ReferenciaTriplo(asignacion.indice), origen=original.triplos[7].origen)
+    interprete = InterpreteTriplos()
+    valores_originales = interprete.ejecutar(original).valores
+    valores_compactos = interprete.ejecutar(compacto).valores
+    assert [valores_originales[i] for i in (0, 5, 6, 7)] == [valores_compactos[i] for i in range(4)]
+    assert len(original.triplos) == 8
+    assert len(compacto.triplos) == 4
+
+
+@pytest.mark.parametrize("tamano", [32, 52, 128])
+def prueba_solicitud_constante_rechaza_tamano_incorrecto(tamano):
+    # El modelo admite enteros positivos, pero el intérprete verifica la semántica.
+    codigo = ResultadoIntermedio()
+    codigo.agregar("SOLICITUD", 50, tamano)
+    with pytest.raises(ValueError, match="tamaño de bloque"):
+        InterpreteTriplos().ejecutar(codigo)

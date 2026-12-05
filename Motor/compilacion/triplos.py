@@ -105,12 +105,15 @@ class Triplo:  # Guarda una operación de código intermedio con sus argumentos 
             if not (isinstance(self.argumento1, str) and isinstance(self.argumento2, str)):  # Impide valores de tipo incorrecto en esta operación.
                 raise ValueError("INICIAR_RED necesita una IP y una máscara en texto.")  # Detiene el procesamiento cuando se incumple la condición requerida.
         
-        elif self.operador == "SOLICITUD":  # Valida hosts positivos y una referencia al tamaño requerido.
+        elif self.operador == "SOLICITUD":  # Valida hosts positivos y un tamaño de bloque referenciado o constante.
             if type(self.argumento1) is not int or self.argumento1 <= 0:  # Impide valores de tipo incorrecto en esta operación.
                 raise ValueError("SOLICITUD necesita de una cantidad positiva de hosts.")  # Detiene el procesamiento cuando se incumple la condición requerida.
             
-            if not isinstance(self.argumento2, ReferenciaTriplo):  # Impide valores de tipo incorrecto en esta operación.
-                raise ValueError("SOLICITUD necesita una referencia al tamaño del bloque.")  # Detiene el procesamiento cuando se incumple la condición requerida.
+            # El optimizador puede sustituir la referencia por un tamaño calculado.
+            # El intérprete sigue comprobando que el tamaño corresponda a los hosts.
+            if not (isinstance(self.argumento2, ReferenciaTriplo) or
+                    (type(self.argumento2) is int and self.argumento2 > 0)):
+                raise ValueError("SOLICITUD necesita una referencia o un tamaño entero positivo.")
         
         elif self.operador == "ASIGNAR_VLSM":  # Comprueba que la asignación reciba dos referencias a resultados anteriores.
             if not (isinstance(self.argumento1, ReferenciaTriplo) and isinstance(self.argumento2, ReferenciaTriplo)):  # Impide valores de tipo incorrecto en esta operación.

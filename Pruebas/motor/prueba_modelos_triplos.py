@@ -108,7 +108,25 @@ def prueba_operadores_vlsm_validos():  # Comprueba operadores vlsm validos media
     assert resultado.triplos[6].operador == "ASIGNAR_VLSM"  # Comprueba que se haya generado el operador correcto.
 
 def prueba_operadores_vlsm_invalidos():  # Comprueba operadores vlsm invalidos mediante un caso reproducible.
-    casos = [("INICIAR_RED", 50, 2), ("SOLICITUD", 0, ReferenciaTriplo(0)), ("SOLICITUD", 50, 64), ("ASIGNAR_VLSM", 0, ReferenciaTriplo(1)), ("SIGUIENTE_CURSOR", 20, None)]  # Agrupa combinaciones de operadores que deben rechazarse.
+    casos = [("INICIAR_RED", 50, 2), ("SOLICITUD", 0, ReferenciaTriplo(0)), ("SOLICITUD", 50, -64), ("ASIGNAR_VLSM", 0, ReferenciaTriplo(1)), ("SIGUIENTE_CURSOR", 20, None)]  # Agrupa combinaciones de operadores que deben rechazarse.
     for operador, argumento1, argumento2 in casos:  # Recorre los elementos necesarios sin cambiar su orden original.
         with pytest.raises(ValueError):  # Exige que el dato inválido sea rechazado con la excepción esperada.
             Triplo(0, operador, argumento1, argumento2)  # Ejecuta la operación necesaria para la prueba o el procesamiento.
+
+
+def prueba_solicitud_con_tamano_constante():
+    # Conserva el origen de la solicitud al representar el tamaño como literal.
+    origen = OrigenTriplo(1, 0, 0)
+    codigo = ResultadoIntermedio()
+    triplo = codigo.agregar("SOLICITUD", 50, 64, origen=origen)
+    assert triplo.indice == 0
+    assert triplo.argumento1 == 50
+    assert triplo.argumento2 == 64
+    assert triplo.origen == origen
+    assert str(triplo) == "(0): (SOLICITUD, 50, 64)"
+
+
+@pytest.mark.parametrize("tamano", [0, -64, "64", True, 64.5, None])
+def prueba_solicitud_rechaza_constantes_invalidas(tamano):
+    with pytest.raises(ValueError):
+        Triplo(0, "SOLICITUD", 50, tamano)
