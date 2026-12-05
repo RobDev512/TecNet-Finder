@@ -2,9 +2,9 @@
 
 ## Estado actual
 
-**Versión de esta edición:** [v1.3.1](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1) — Update & Maintenance
-**Estado general:** implementación y validación local completadas; 758 pruebas automatizadas aprobadas en Windows, actualización sobre v1.3.0 e integridad del instalador verificadas.
-**Siguiente etapa planificada:** v1.4.0 — Optimizer Update.
+**Versión estable publicada:** [v1.3.1](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1) — Update & Maintenance
+**Estado general:** v1.3.1 publicada el 30 de noviembre de 2026; 758 pruebas automatizadas aprobadas en Windows, instalación sobre v1.3.0 y descarga pública con integridad verificada.
+**Siguiente etapa planificada:** v1.4.0 — Compiler Update (Unidades 3 y 4).
 
 > Cada versión debe cubrir una necesidad académica concreta y, además,
 > incorporar una mejora visible del producto.
@@ -264,77 +264,53 @@ Sistema integrado de actualizaciones desde GitHub.
 - [x] 758 pruebas automatizadas aprobadas en Windows, código de salida 0.
 - [x] EXE e instalador generados y probados; instalación local sobre v1.3.0 y preferencias conservadas.
 - [x] Consulta real a GitHub, descarga con respuesta HTTP simulada usando el instalador real, y rechazo de una copia alterada.
+- [x] Publicación estable en GitHub, descarga pública con SHA-256 coincidente y detector sin novedades (instalada/publicada 1.3.1).
 - [ ] Validar una actualización automática completa desde una futura publicación real de GitHub cuando exista una versión posterior.
 
 La v1.3.0 no incluye el nuevo actualizador; el paso a v1.3.1 requiere el instalador manual. No se incorpora optimización ni código objeto en esta versión.
 
 ---
 
-## v1.4.0 — Optimizer Update
+## v1.4.0 — Compiler Update
 
-**Estado:** Pendiente
+**Estado:** Siguiente
 
-Unidad 3: optimización local, global y de mirilla sobre la representación
-intermedia.
-
-### Función estrella
-
-Comparador visual antes/después.
-
-### Objetivos
-
-- Códigos OPT.
-- Conteo de instrucciones.
-- Temporales eliminados.
-- Porcentaje de reducción.
-- Explicación de cada optimización aplicada.
-
----
-
-## v1.4.1 — Performance Update
-
-**Estado:** Pendiente
-
-Consolidar la Unidad 3 y hacer observables sus costos.
+Cierre académico de las Unidades 3 y 4 de Lenguajes y Autómatas II:
+optimización del código intermedio y generación de código objeto para el DSL
+especializado en IPv4 y VLSM. Ambas fases se reúnen en una sola release.
 
 ### Función estrella
 
-Perfilador del compilador por fases.
+Visor del proceso completo: triplos originales, triplos optimizados y código
+objeto resultante, con comparación y trazabilidad entre representaciones.
 
-### Objetivos
+### Unidad 3 — Optimización de código
 
-- Tiempo de lexer.
-- Tiempo de parser.
-- Tiempo de semántico.
-- Tiempo de IR.
-- Tiempo de optimizador.
-- Activar/desactivar optimizaciones individuales.
-- Comparar compilación con y sin optimización.
+- Priorizar la optimización local sobre los triplos reales del compilador.
+- Aplicar plegado y propagación de constantes solo cuando sean pertinentes y seguros; conservar las operaciones de red, sus efectos y el resultado VLSM.
+- Reconstruir las referencias y conservar la información de origen.
+- Mantener disponibles los triplos originales y explicar las transformaciones aplicadas mediante códigos OPT.
+- Mostrar conteo de instrucciones, temporales eliminados y porcentaje de reducción cuando sean medibles.
+- No implementar todos los métodos de la unidad por obligación ni introducir operaciones artificiales para demostrar optimizaciones.
 
----
+### Unidad 4 — Generación de código objeto
 
-## v1.5.0 — Compiler Update
+- Revisar los requisitos académicos y definir el destino del código objeto antes de implementar el generador.
+- Traducir la representación intermedia optimizada a instrucciones objetivo con significado definido para el DSL.
+- Mostrar el resultado y su correspondencia con los triplos; validar que preserve el comportamiento de la compilación.
+- Determinar el formato de salida, representación de datos, registros o memoria, exportación y ejecución/simulación según el destino elegido y los requisitos reales. No asumir x86, archivo `.asm` ni una máquina virtual sin justificarlo.
 
-**Estado:** Pendiente
+### Validación y alcance
 
-Unidad 4: generación de código objeto o ensamblador a partir de la IR
-optimizada.
-
-### Función estrella
-
-Mapa IR → ensamblador.
-
-### Objetivos
-
-- Resaltado cruzado IR / instrucciones.
-- Mapa de registros.
-- Administración de memoria.
-- Exportación `.asm`.
-- Compilación o simulación si el entorno definido por la maestra lo permite.
+- Preservar la gramática, los análisis existentes, los diagnósticos, VLSM, la IA y la estabilidad de la interfaz.
+- Comprobar equivalencia de resultados y referencias, casos límite y regresiones de ambas etapas.
+- Incorporar las nuevas fases al resultado de compilación y a la interfaz en los seis idiomas existentes.
+- Probar el actualizador de v1.3.1 hacia la nueva release estable cuando esté publicada.
+- Reservar el perfilado, los controles avanzados de optimización y el laboratorio de expresiones para versiones posteriores.
 
 ---
 
-## v1.5.1 — Language Lab
+## v1.5.0 — Language Lab
 
 **Estado:** Pendiente
 
@@ -363,6 +339,29 @@ Laboratorio independiente de expresiones.
 - Exportación del árbol y de los resultados.
 - Integración con los temas e idiomas de la aplicación.
 - Mantener el laboratorio separado del DSL principal y sin dependencia de IA.
+
+---
+
+## v1.5.1 — Performance Update
+
+**Estado:** Pendiente
+
+Consolidar el compilador completo y hacer observables los costos de sus fases, sin ampliar innecesariamente el DSL.
+
+### Función estrella
+
+Perfilador del compilador por fases.
+
+### Objetivos
+
+- Tiempo de lexer.
+- Tiempo de parser.
+- Tiempo de semántico.
+- Tiempo de IR.
+- Tiempo de optimizador.
+- Tiempo de generación de código objeto.
+- Activar/desactivar técnicas de optimización cuando sean independientes y tenga sentido.
+- Comparar compilación con y sin optimización, sin comprometer la equivalencia de resultados.
 
 ---
 
@@ -560,7 +559,9 @@ Nueva sintaxis orientada a redes y subredes.
 
 ## Regla de avance
 
-**Unidad terminada → revisión de la maestra → release estable → siguiente unidad.**
+**Alcance académico acordado → implementación y validación → revisión de la maestra → release estable.**
+
+La v1.4.0 reúne las Unidades 3 y 4; se validarán por separado y se publicarán juntas.
 
 ## Convención de versiones
 
@@ -576,8 +577,8 @@ aunque no corresponde estrictamente al versionado semántico estándar.
 
 ## Etapas de evolución
 
-- Hasta v1.5.0: consolidación académica de Lenguajes y Autómatas II.
-- Desde v1.5.1 hasta v1.9.1: ampliación del producto y herramientas educativas.
+- Hasta v1.4.0: consolidación académica de Lenguajes y Autómatas II.
+- Desde v1.5.0 hasta v1.9.1: ampliación del producto y herramientas educativas.
 - Desde v2.0.0: evolución del DSL principal.
 
 ## Prioridades
@@ -587,6 +588,6 @@ aunque no corresponde estrictamente al versionado semántico estándar.
 - Conservar una función estrella visible por versión.
 - Completar primero los contenidos académicos del compilador.
 - Mantener separadas las herramientas educativas del DSL principal.
-- No definir todavía la arquitectura objetivo del código objeto de v1.5.0.
+- Definir la arquitectura objetivo del código objeto durante la v1.4.0, antes de implementar el generador.
 - Posponer Language Lab hasta después del cierre académico.
 - Reservar v2.0.0 para la evolución de la gramática principal.

@@ -130,4 +130,4 @@ Los archivos `site/index.html`, `site/tecnet-showcase.css` y `site/tecnet-showca
 
 ## Licencia y documentación
 
-Consulta `ROADMAP.md` para la evolución del producto. La v1.3.1 consolida la distribución y el mantenimiento sin incorporar optimización ni código objeto. La siguiente etapa planificada es v1.4.0 — Optimizer Update. Las evidencias académicas anteriores permanecen separadas de la nueva entrega.
+Consulta `ROADMAP.md` para la evolución del producto. La v1.3.1 consolida la distribución y el mantenimiento sin incorporar optimización ni código objeto. La siguiente etapa planificada es v1.4.0 — Compiler Update: optimización local pertinente al DSL y generación de código objeto (Unidades 3 y 4), con destino objetivo por definir. Language Lab pasa a v1.5.0 y Performance Update a v1.5.1. Las evidencias académicas anteriores permanecen separadas de la nueva entrega.

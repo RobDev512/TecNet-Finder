@@ -96,8 +96,8 @@
       },
       "nextRelease": {
         "kicker": "Siguiente etapa",
-        "title": "v1.4.0 · Optimizer Update",
-        "text": "Optimización local, global y de mirilla sobre código intermedio, con comparador visual antes/después."
+        "title": "v1.4.0 · Compiler Update",
+        "text": "Unidades 3 y 4: optimización local del código intermedio y generación de código objeto, con comparación visual y validación de equivalencia."
       },
       "footer": {
         "left": "TecNet Finder · Proyecto personal en evolución",
