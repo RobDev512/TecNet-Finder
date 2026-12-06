@@ -29,10 +29,29 @@
       `,
     },
     {
+      title: "Optimización de código intermedio",
+      subtitle: "Plegado y propagación de constantes · OPT001",
+      content: `
+        <div class="tnf-mock-tabs"><span>Código intermedio</span><span class="is-current">Optimización</span><span>Código objeto</span></div>
+        <div class="tnf-mock-stats"><span>Originales<br><b>22</b></span><span>Optimizados<br><b>10</b></span><span>Reducción<br><b>54,55 %</b></span></div>
+        <div class="tnf-mock-table-wrap"><table><thead><tr><th>(n)</th><th>Triplo optimizado</th></tr></thead><tbody><tr><td>0</td><td>INICIAR_RED, 192.168.1.0, /24</td></tr><tr><td>1</td><td>SOLICITUD, 50, 64</td></tr><tr><td>2</td><td>ASIGNAR_VLSM, (0), (1)</td></tr></tbody></table></div>
+        <p class="tnf-mock-note">Vista ilustrativa. El compilador de escritorio verifica la equivalencia.</p>
+      `,
+    },
+    {
+      title: "Generación de código objeto",
+      subtitle: "x86-64 · NASM · COFF AMD64",
+      content: `
+        <div class="tnf-mock-tabs"><span>Código intermedio</span><span>Optimización</span><span class="is-current">Código objeto</span></div>
+        <div class="tnf-mock-table-wrap"><table><thead><tr><th>Ensamblador</th><th>Hexadecimal</th></tr></thead><tbody><tr><td><code>MOV R9D, 64</code></td><td><code>41 B9 40 00 00 00</code></td></tr><tr><td><code>LEA RAX, [R9 - 1]</code></td><td><code>49 8D 41 FF</code></td></tr><tr><td><code>TEST R8, RAX</code></td><td><code>49 85 C0</code></td></tr></tbody></table></div>
+        <p class="tnf-mock-note">Fragmento ilustrativo del listado; el escritorio guarda el archivo .obj completo.</p>
+      `,
+    },
+    {
       title: "Configuración y mantenimiento",
       subtitle: "Actualizaciones, preferencias y mantenimiento",
       content: `
-        <div class="tnf-mock-settings"><aside>Ventana y apariencia<br>Editor<br>Resultados y navegación<br>Asistencia de IA<br>Datos y preferencias<br><b>Actualizaciones</b></aside><div><strong>Actualizaciones</strong><p>Consulta la versión instalada y las novedades disponibles.</p><div class="tnf-mock-setting-card">Buscar actualizaciones<br><small>Versión instalada: v1.3.1</small></div><div class="tnf-mock-setting-card">Buscar al iniciar<br><small>Descarga verificada y confirmación antes de instalar</small></div></div></div>
+        <div class="tnf-mock-settings"><aside>Ventana y apariencia<br>Editor<br>Resultados y navegación<br>Asistencia de IA<br>Datos y preferencias<br><b>Actualizaciones</b></aside><div><strong>Actualizaciones</strong><p>Consulta la versión instalada y las novedades disponibles.</p><div class="tnf-mock-setting-card">Buscar actualizaciones<br><small>Versión instalada: v1.4.0</small></div><div class="tnf-mock-setting-card">Buscar al iniciar<br><small>Descarga verificada y confirmación antes de instalar</small></div></div></div>
       `,
     },
   ];
@@ -88,11 +107,11 @@
       <div class="tnf-showcase-intro">
         <span class="section-kicker">Vista previa de escritorio</span>
         <h2>Explora TecNet Finder</h2>
-        <p>Conoce la interfaz de TecNet Finder v1.3.1 y prueba una demostración educativa de VLSM en el navegador, sin instalar la aplicación de escritorio.</p>
+        <p>Conoce la interfaz de TecNet Finder v1.4.0 y prueba una demostración educativa de VLSM en el navegador, sin instalar la aplicación de escritorio.</p>
       </div>
       <div class="tnf-showcase-grid">
         <article class="tnf-showcase-card">
-          <header class="tnf-showcase-card-header"><div><span class="section-kicker">Slideshow</span><h3>La aplicación por dentro</h3><p>Vistas ilustrativas de sus principales áreas.</p></div><span class="tnf-showcase-pill">3 vistas</span></header>
+          <header class="tnf-showcase-card-header"><div><span class="section-kicker">Slideshow</span><h3>La aplicación por dentro</h3><p>Vistas ilustrativas de sus principales áreas.</p></div><span class="tnf-showcase-pill">${SLIDES.length} vistas</span></header>
           <div class="tnf-showcase-stage" id="tnfSlideStage" aria-label="Vista previa de TecNet Finder">
             ${SLIDES.map((slide, index) => `
               <div class="tnf-showcase-slide${index === 0 ? " is-active" : ""}" data-tnf-slide="${index}" aria-hidden="${index !== 0}">
@@ -110,7 +129,7 @@
           <div class="tnf-demo-actions"><button type="button" class="tnf-demo-primary" id="tnfDemoRun">Analizar ejemplo</button><button type="button" id="tnfDemoReset">Restaurar ejemplo</button></div>
           <p id="tnfDemoStatus" class="tnf-demo-status" role="status" aria-live="polite">Preparado para calcular las subredes del ejemplo.</p>
           <div id="tnfDemoOutput" class="tnf-demo-output" aria-live="polite"></div>
-          <p class="tnf-demo-notice"><strong>Alcance:</strong> esta demo reproduce un cálculo VLSM básico en JavaScript. No ejecuta el lexer, parser, análisis semántico, asistente de IA ni exportadores de la aplicación de escritorio. La instrucción no se envía a servidores.</p>
+          <p class="tnf-demo-notice"><strong>Alcance:</strong> esta demo reproduce un cálculo VLSM básico en JavaScript. No ejecuta el lexer, parser, análisis semántico, optimizador, generador de código objeto, asistente de IA ni exportadores de la aplicación de escritorio. La instrucción no se envía a servidores.</p>
         </article>
       </div>
     `;

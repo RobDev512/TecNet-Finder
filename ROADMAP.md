@@ -2,9 +2,9 @@
 
 ## Estado actual
 
-**Versión estable publicada:** [v1.3.1](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1) — Update & Maintenance
-**Estado general:** v1.3.1 publicada el 30 de noviembre de 2026; 758 pruebas automatizadas aprobadas en Windows, instalación sobre v1.3.0 y descarga pública con integridad verificada.
-**Siguiente etapa planificada:** v1.4.0 — Compiler Update (Unidades 3 y 4).
+**Edición de este roadmap:** [v1.4.0](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0) — Compiler Update.
+**Estado general:** candidata construida y validada en Windows (914 pruebas); publicación y actualización real desde v1.3.1 pendientes al preparar esta documentación.
+**Siguiente etapa planificada:** v1.4.1 — Components & Setup Update.
 
 > Cada versión debe cubrir una necesidad académica concreta y, además,
 > incorporar una mejora visible del producto.
@@ -273,40 +273,61 @@ La v1.3.0 no incluye el nuevo actualizador; el paso a v1.3.1 requiere el instala
 
 ## v1.4.0 — Compiler Update
 
-**Estado:** Siguiente
+**Estado:** Aplicada
+**Pruebas automatizadas:** 914 aprobadas en Windows.
+**Candidata empaquetada:** `28fde70e0d7cff1b11ea03df5b8ae7368f78ed8d`.
+**Instalador:** [TecNet.Finder.1.4.0.Setup.exe](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.0/TecNet.Finder.1.4.0.Setup.exe) (57 070 126 bytes).
+**SHA-256:** `72836DAE6A1BBFD53245A8104B0E4044B0759FBDDDB45CB8713F8871F8DFAA01`.
 
-Cierre académico de las Unidades 3 y 4 de Lenguajes y Autómatas II:
-optimización del código intermedio y generación de código objeto para el DSL
-especializado en IPv4 y VLSM. Ambas fases se reúnen en una sola release.
+Cierre funcional de las Unidades 3 y 4 de Lenguajes y Autómatas II, con optimización del código intermedio y generación de código objeto para el DSL IPv4/VLSM.
 
 ### Función estrella
 
-Visor del proceso completo: triplos originales, triplos optimizados y código
-objeto resultante, con comparación y trazabilidad entre representaciones.
+Visor del proceso completo: triplos originales, optimizados y código objeto resultante, con comparación y trazabilidad.
 
 ### Unidad 3 — Optimización de código
 
-- Priorizar la optimización local sobre los triplos reales del compilador.
-- Aplicar plegado y propagación de constantes solo cuando sean pertinentes y seguros; conservar las operaciones de red, sus efectos y el resultado VLSM.
-- Reconstruir las referencias y conservar la información de origen.
-- Mantener disponibles los triplos originales y explicar las transformaciones aplicadas mediante códigos OPT.
-- Mostrar conteo de instrucciones, temporales eliminados y porcentaje de reducción cuando sean medibles.
-- No implementar todos los métodos de la unidad por obligación ni introducir operaciones artificiales para demostrar optimizaciones.
+- [x] Plegado y propagación de constantes mediante `OPT001`, sobre la secuencia real de cálculo de tamaños de bloque.
+- [x] Reconstrucción de referencias, conservación de orígenes y equivalencia con VLSM.
+- [x] Triplos originales disponibles, estadísticas de reducción y explicación de las transformaciones.
 
 ### Unidad 4 — Generación de código objeto
 
-- Revisar los requisitos académicos y definir el destino del código objeto antes de implementar el generador.
-- Traducir la representación intermedia optimizada a instrucciones objetivo con significado definido para el DSL.
-- Mostrar el resultado y su correspondencia con los triplos; validar que preserve el comportamiento de la compilación.
-- Determinar el formato de salida, representación de datos, registros o memoria, exportación y ejecución/simulación según el destino elegido y los requisitos reales. No asumir x86, archivo `.asm` ni una máquina virtual sin justificarlo.
+- [x] Traducción de triplos optimizados a ensamblador NASM para Windows x64 y objeto COFF AMD64.
+- [x] Listado NASM, código máquina real en hexadecimal y binario, filtrado por línea y copiado.
+- [x] Guardado del archivo `.obj` completo, enlazable; no es un ejecutable autónomo.
+- [x] NASM 3.02 incluido con su licencia, sin requerir PATH externo; LLVM solo para desarrollo y pruebas.
+- [x] Ensamblado diferido, conservación de resultados previos ante fallos técnicos y descarte de resultados obsoletos.
 
 ### Validación y alcance
 
-- Preservar la gramática, los análisis existentes, los diagnósticos, VLSM, la IA y la estabilidad de la interfaz.
-- Comprobar equivalencia de resultados y referencias, casos límite y regresiones de ambas etapas.
-- Incorporar las nuevas fases al resultado de compilación y a la interfaz en los seis idiomas existentes.
-- Probar el actualizador de v1.3.1 hacia la nueva release estable cuando esté publicada.
-- Reservar el perfilado, los controles avanzados de optimización y el laboratorio de expresiones para versiones posteriores.
+- [x] 914 pruebas generales aprobadas en Windows, incluida ejecución nativa de objetos enlazados en pruebas.
+- [x] Casos límite IPv4, equivalencia matemática independiente, múltiples redes y programas extensos.
+- [x] Interfaz en seis idiomas, documentación de código y corrección del ciclo de vida de ventanas en pruebas.
+- [x] PyInstaller e Inno Setup con salida 0, EXE con PATH restringido y exportaciones OBJ, Excel y reporte verificados.
+- [ ] Publicar la release y verificar la descarga pública y la actualización real desde v1.3.1.
+
+No se realizó una instalación limpia en otro sistema Windows. Se conservan la gramática, los análisis previos, los diagnósticos, VLSM y la IA local.
+
+---
+
+## v1.4.1 — Components & Setup Update
+
+**Estado:** Siguiente
+
+Complementar la distribución y administración de componentes sin modificar el DSL.
+
+### Función estrella
+
+Instalación personalizada y administrador de componentes.
+
+### Objetivos
+
+- Instalación básica, completa o personalizada, con el compilador y NASM como base obligatoria.
+- Componentes opcionales de IA local (Ollama y Qwen), detección de componentes instalados y conservación de selecciones al actualizar.
+- Reparación y administración de componentes desde Configuración; información de versiones, espacio y licencias.
+- Evaluar opciones optativas de asistencia mediante Gemini, GPT y Claude por API, además de la IA local existente.
+- Consentimiento para uso de Internet, almacenamiento seguro de claves y aviso de costos propios de cada API. No incluir credenciales en el repositorio ni exigir servicios de nube para compilar.
 
 ---
 
@@ -561,7 +582,7 @@ Nueva sintaxis orientada a redes y subredes.
 
 **Alcance académico acordado → implementación y validación → revisión de la maestra → release estable.**
 
-La v1.4.0 reúne las Unidades 3 y 4; se validarán por separado y se publicarán juntas.
+La v1.4.0 reúne las Unidades 3 y 4, implementadas y validadas en conjunto; la revisión docente es independiente de la publicación técnica.
 
 ## Convención de versiones
 
@@ -578,16 +599,16 @@ aunque no corresponde estrictamente al versionado semántico estándar.
 ## Etapas de evolución
 
 - Hasta v1.4.0: consolidación académica de Lenguajes y Autómatas II.
-- Desde v1.5.0 hasta v1.9.1: ampliación del producto y herramientas educativas.
+- Desde v1.4.1 hasta v1.9.1: ampliación del producto y herramientas educativas.
 - Desde v2.0.0: evolución del DSL principal.
 
 ## Prioridades
 
-- Conservar v1.3.1 como base estable durante el desarrollo de v1.4.0.
+- Conservar la instalación v1.3.1 hasta verificar la actualización real a v1.4.0.
 - Mantener enlazadas las descargas oficiales y sus verificaciones.
 - Conservar una función estrella visible por versión.
 - Completar primero los contenidos académicos del compilador.
 - Mantener separadas las herramientas educativas del DSL principal.
-- Definir la arquitectura objetivo del código objeto durante la v1.4.0, antes de implementar el generador.
+- Conservar la equivalencia del código objeto x86-64 y las pruebas del compilador completo.
 - Posponer Language Lab hasta después del cierre académico.
 - Reservar v2.0.0 para la evolución de la gramática principal.

@@ -6,7 +6,7 @@
       "theme": "theme-systems",
       "title": "TecNet Finder",
       "documentTitle": "TecNet Finder · RobDev512",
-      "metaDescription": "TecNet Finder, DSL y proyecto de compilador orientado al análisis de redes mediante VLSM.",
+      "metaDescription": "TecNet Finder, compilador educativo IPv4/VLSM con triplos, optimización local y código objeto x86-64.",
       "eyebrow": "Sistemas · DSL / Compilador",
       "logo": {
         "src": "./assets/tecnet-finder-logo.png",
@@ -22,11 +22,11 @@
           "TecNet",
           "Finder"
         ],
-        "description": "DSL para analizar y planificar redes IPv4 mediante VLSM, con análisis léxico, sintáctico y semántico, generación de código intermedio con triplos y una interfaz PySide6.",
+        "description": "DSL para planificar redes IPv4 mediante VLSM, con análisis léxico, sintáctico y semántico, triplos, optimización local y generación de código objeto x86-64 en una interfaz PySide6.",
         "actions": [
           {
-            "label": "Descargar 1.3.1",
-            "url": "https://github.com/RobDev512/TecNet-Finder/releases/download/v1.3.1/TecNet.Finder.1.3.1.Setup.exe",
+            "label": "Descargar 1.4.0",
+            "url": "https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.0/TecNet.Finder.1.4.0.Setup.exe",
             "style": "primary",
             "external": true
           },
@@ -39,8 +39,8 @@
         ],
         "meta": [
           {
-            "strong": "v1.3.1",
-            "small": "Update & Maintenance"
+            "strong": "v1.4.0",
+            "small": "Compiler Update"
           },
           {
             "strong": "DSL de redes",
@@ -68,24 +68,31 @@
         {
           "title": "VLSM y triplos",
           "text": "Planificación de subredes, exportación de resultados y generación, ejecución y comprobación de código intermedio mediante triplos."
+        },
+        {
+          "title": "Optimización",
+          "text": "Plegado y propagación de constantes OPT001, comparación de triplos y trazabilidad de las transformaciones."
+        },
+        {
+          "title": "Código objeto",
+          "text": "Ensamblador x86-64, listado NASM, hexadecimal y binario; guardado del objeto COFF completo."
         }
       ],
       "release": {
         "kicker": "Release actual",
-        "version": "v1.3.1",
-        "summary": "Actualizaciones integradas desde GitHub, descarga verificada, preferencias de actualización y mejoras de estabilidad y mantenimiento, sin modificar el compilador ni el modelo de IA local.",
-        "status": "Publicada",
-        "title": "Update & Maintenance",
+        "version": "v1.4.0",
+        "summary": "Optimización local de triplos y generación de código objeto x86-64 con NASM 3.02 integrado. Cierre funcional de las seis etapas del compilador educativo.",
+        "status": "Candidata validada",
+        "title": "Compiler Update",
         "items": [
-          "Búsqueda automática opcional al iniciar y búsqueda manual desde Configuración → Actualizaciones.",
-          "Descarga del instalador oficial con progreso, cancelación y verificación de tamaño y SHA-256.",
-          "Omisión de versiones, recuperación de instaladores pendientes y confirmación antes de instalar.",
-          "Información técnica, correcciones de estabilidad Qt y pulido de interfaz en seis idiomas.",
-          "758 pruebas automatizadas aprobadas en Windows y actualización local sobre v1.3.0 validada."
+          "Comparación de triplos originales y optimizados, cambios OPT001 y estadísticas.",
+          "Ensamblador, listado NASM y bytes reales en hexadecimal y binario.",
+          "Guardado del archivo objeto COFF AMD64 y ensamblado diferido.",
+          "914 pruebas automatizadas aprobadas en Windows; EXE probado sin NASM externo."
         ],
         "link": {
-          "label": "Ver v1.3.1 en GitHub →",
-          "url": "https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1",
+          "label": "Ver v1.4.0 en GitHub →",
+          "url": "https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0",
           "external": true
         }
       },
@@ -96,8 +103,8 @@
       },
       "nextRelease": {
         "kicker": "Siguiente etapa",
-        "title": "v1.4.0 · Compiler Update",
-        "text": "Unidades 3 y 4: optimización local del código intermedio y generación de código objeto, con comparación visual y validación de equivalencia."
+        "title": "v1.4.1 · Components & Setup Update",
+        "text": "Instalación básica, completa o personalizada; gestión de componentes, reparación y opciones de asistencia de IA local y por API."
       },
       "footer": {
         "left": "TecNet Finder · Proyecto personal en evolución",

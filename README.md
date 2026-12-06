@@ -2,19 +2,20 @@
 
 **TecNet Finder** es una aplicación de escritorio en Python y PySide6 que utiliza un lenguaje específico de dominio (DSL) para analizar instrucciones de redes IPv4 y calcular subredes mediante VLSM.
 
-**Versión de esta edición:** [v1.3.1 — Update & Maintenance](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1). Actualizaciones integradas desde GitHub, descarga verificada, preferencias de actualización y mejoras de estabilidad y mantenimiento, sin modificar el compilador ni el modelo de IA local.
+**Versión de esta edición:** [v1.4.0 — Compiler Update](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0). Cierre funcional de las Unidades 3 y 4 de Lenguajes y Autómatas II: optimización local de triplos y generación de código objeto x86-64.
 
-La [v1.3.0 — Código intermedio y triplos](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.0), correspondiente a la Unidad 2 de Lenguajes y Autómatas II, permanece disponible en el historial. La v1.3.1 conserva ese alcance académico y añade mejoras del producto; fue validada localmente con **758 pruebas automatizadas aprobadas en Windows**.
+La [v1.3.0 — Intermediate Code Update](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.0) incorporó el código intermedio. La [v1.3.1 — Update & Maintenance](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1) añadió el sistema de actualizaciones. Ambas versiones se conservan en el historial.
 
-## Novedades de v1.3.1
+## Novedades de v1.4.0
 
-- Búsqueda automática opcional al iniciar y búsqueda manual desde Configuración → Actualizaciones.
-- Descarga del instalador oficial con progreso, cancelación y verificación de tamaño y SHA-256.
-- Omisión de versiones, recuperación de instaladores pendientes y confirmación antes de instalar.
-- Información técnica, correcciones de estabilidad Qt y pulido de interfaz en seis idiomas.
-- 758 pruebas automatizadas aprobadas en Windows y actualización local sobre v1.3.0 validada.
+- Optimización local `OPT001`: plegado y propagación de constantes, con reconstrucción de referencias y preservación del origen de los triplos.
+- Comparación de triplos originales y optimizados, comprobaciones matemáticas y estadísticas de reducción.
+- Generación de ensamblador x86-64 y archivo objeto COFF AMD64 mediante NASM 3.02 privado.
+- Visores de ensamblador, listado NASM, código máquina hexadecimal y binario, con filtrado por línea, copia y guardado del `.obj` completo.
+- Ensamblado diferido para mantener disponible la interfaz, descarte de resultados obsoletos y recuperación ante fallos técnicos.
+- Documentación en español del código y **914 pruebas automatizadas aprobadas en Windows**.
 
-El actualizador no instala sin autorización ni ofrece versiones preliminares o anteriores. La recuperación de un instalador pendiente exige volver a consultar la publicación oficial y verificar el archivo. La versión 1.3.0 requiere instalación manual para incorporar el nuevo actualizador.
+El actualizador de v1.3.1 se conserva: no instala sin autorización ni ofrece versiones preliminares o anteriores. La recuperación de un instalador pendiente exige consultar la publicación oficial y verificar el archivo. La versión 1.3.0 requiere instalación manual para incorporar el actualizador.
 
 ## Lenguaje fuente
 
@@ -30,8 +31,8 @@ IP 192.168.1.0 MASK /24 HOSTS 50,30,10 NAME Oficina
 - [x] Análisis sintáctico.
 - [x] Análisis semántico.
 - [x] Generación, interpretación y visualización de código intermedio mediante triplos (publicada en v1.3.0).
-- [ ] Optimización de código.
-- [ ] Generación de código objeto.
+- [x] Optimización local de código intermedio.
+- [x] Generación de código objeto COFF AMD64.
 
 ## Código intermedio de la v1.3.0
 
@@ -52,12 +53,22 @@ IP 192.168.2.0 MASK /24 HOSTS 100,50 NAME Oficina
 
 Genera **15 triplos**, asigna `192.168.2.0/25` a 100 hosts y `192.168.2.128/26` a 50 hosts. El cursor termina en `192.168.2.192`, dejando 64 direcciones sin asignar dentro de la red base. `NAME` evita la advertencia informativa `ADV-007`; no cambia el cálculo ni los triplos.
 
-La representación intermedia **no es un programa ensamblador ni una pila**: sus referencias `(n)` conectan resultados anteriores y la columna de comprobación muestra los cálculos realizados. La optimización y la generación de código objeto siguen pendientes para unidades posteriores.
+La representación intermedia **no es un programa ensamblador ni una pila**: sus referencias `(n)` conectan resultados anteriores y la columna de comprobación muestra los cálculos realizados. La v1.4.0 incorpora las dos etapas posteriores sin sustituir esta representación.
+
+## Optimización local y código objeto
+
+`Compilador/optimizador_local.py` reconoce la secuencia de cálculo del tamaño de bloque de una solicitud `HOSTS` (`+`, `LOG2`, `CEIL`, `^`, `SOLICITUD`). Si las referencias y los orígenes permiten una transformación segura, sustituye las cinco operaciones por una solicitud con tamaño constante. Por ejemplo, `SOLICITUD 50, 64`. Conserva las asignaciones VLSM y el avance del cursor; el flujo comprueba equivalencia con la ejecución original.
+
+Para una red con tres solicitudes (50, 30 y 10 hosts), el código pasa de 22 a 10 triplos: se eliminan 12 instrucciones (54,55 %). No se añaden operaciones artificiales ni se altera el DSL para demostrar otros tipos de optimización.
+
+`Compilador/generador_codigo_objeto.py` traduce los triplos optimizados a ensamblador NASM para Windows x64. La función `tnf_calcular_vlsm` recibe un búfer de salida y su capacidad; cada registro contiene cuatro enteros de 32 bits (red, broadcast, prefijo y hosts solicitados). `Motor/compilacion/ensamblador_objeto.py` genera el objeto COFF y el listado, y `codigo_objeto.py` extrae los bytes reales de `.text`. El `.obj` es un archivo enlazable, no un EXE autónomo; la aplicación no ejecuta directamente el código generado.
+
+El flujo conserva los resultados anteriores si falla una fase técnica posterior. Los visores están en **Fases posteriores → Optimización / Código objeto**. Copiar toma la representación visible; Guardar conserva el objeto completo aunque se filtre una línea. Editar el código invalida las salidas anteriores.
 
 ## Funcionalidad actual
 
 - Validación de instrucciones, diagnósticos léxicos, sintácticos y semánticos, advertencias y recuperación parcial.
-- Planificación VLSM, visualización de resultados y exportación; visor de triplos con comprobaciones matemáticas incluido en v1.3.0.
+- Planificación VLSM, visualización de resultados y exportación; triplos originales y optimizados, ensamblador y código objeto.
 - Visor de árbol sintáctico y exportación PNG HD, SVG y PDF.
 - Interfaz traducida a español, inglés, portugués, francés, alemán y latín; diez temas claros y oscuros.
 - Configuración de fuentes, tamaño, ventana, editor, navegación y asistencia de IA.
@@ -70,7 +81,7 @@ La representación intermedia **no es un programa ensamblador ni una pila**: sus
 
 ## Ejecutar desde código fuente
 
-Con Python 3.11 y las dependencias instaladas:
+Con Python 3.11 y las dependencias instaladas, y NASM disponible en el PATH de desarrollo (se utilizó 3.02):
 
 ```powershell
 python -m pip install -r requirements-build.txt
@@ -78,20 +89,25 @@ python -m pytest -q
 python principal.py
 ```
 
-Los modelos de IA y Ollama son **opcionales** para las fases básicas del compilador.
+Los modelos de IA y Ollama son **opcionales** para el compilador. NASM es necesario para generar el objeto; LLVM (`lld-link`) es una herramienta de desarrollo para las pruebas de ejecución nativa en Windows, no un requisito de la aplicación instalada.
 
 ## Crear EXE e instalador en Windows
 
-Requiere **Python 3.11, PyInstaller e Inno Setup 6 o 7**. El empaquetado se hace manualmente con los tres archivos permanentes de `Empaquetado/`:
+Requiere **Python 3.11, PyInstaller e Inno Setup 6 o 7**. El empaquetado utiliza los archivos de `Empaquetado/`:
 
 - `TecNetFinder.spec`: configuración de PyInstaller para generar el EXE con sus dependencias.
 - `TecNetFinder.iss`: configuración de Inno Setup para crear el instalador.
 - `version_info.txt`: metadatos de versión del EXE.
+- `preparar_nasm.py`: verifica el paquete oficial de NASM y extrae el ejecutable y su licencia.
 
-Desde la raíz del proyecto, ejecuta las pruebas y compila fuera de OneDrive:
+Descarga el [ZIP oficial NASM 3.02 Win64](https://www.nasm.us/pub/nasm/releasebuilds/3.02/win64/nasm-3.02-win64.zip) como `Dependencias/NASM/nasm-3.02-win64.zip` (SHA-256 `161d0bfaff53c2f9e9f3e69fd0672323ebabafd1268976a5cec11be92a19aee7`). El archivo `.spec` exige ese paquete verificado y añade `nasm.exe` y `LICENSE.txt` a `_internal/Dependencias/NASM`. Los binarios locales no se versionan en Git.
+
+Desde la raíz del proyecto, prepara NASM, ejecuta las pruebas y compila fuera de OneDrive:
 
 ```powershell
-$build = "$HOME\Downloads\TNF-Build-v1.3.1"
+$build = "$HOME\Downloads\TNF-Build-v1.4.0"
+python Empaquetado/preparar_nasm.py
+if ($LASTEXITCODE -ne 0) { throw "No se pudo preparar NASM." }
 python -X faulthandler -m pytest -q
 Write-Host "Codigo de salida: $LASTEXITCODE"
 python -m PyInstaller --noconfirm --clean --workpath "$build\build" --distpath "$build\dist" ".\Empaquetado\TecNetFinder.spec"
@@ -105,9 +121,9 @@ Comprueba el código de salida de cada comando antes de continuar. Prueba el EXE
 Write-Host "Codigo de salida: $LASTEXITCODE"
 ```
 
-La v1.3.1 fue empaquetada con PyInstaller 6.20.0 e Inno Setup 6.7.3. El instalador conserva el mismo `AppId` y la ruta por usuario de v1.3.0. Se comprobó la actualización local sobre v1.3.0 y la conservación de preferencias. La descarga integrada se verificó con el instalador real y una respuesta HTTP simulada; la actualización completa desde una futura publicación real sigue pendiente.
+La candidata v1.4.0 (commit `28fde70e0d7cff1b11ea03df5b8ae7368f78ed8d`) se construyó con PyInstaller 6.20.0 e Inno Setup 6.7.3, ambos con salida 0. Conserva el `AppId` y la ruta por usuario. Se validaron 914 pruebas en Windows, ejecución del EXE con PATH restringido sin NASM externo, exportación COFF, Excel y reporte. No se realizó instalación limpia en otro Windows; la actualización real desde v1.3.1 se verificará después de publicar.
 
-**Instalador de esta edición:** [TecNet.Finder.1.3.1.Setup.exe](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.3.1/TecNet.Finder.1.3.1.Setup.exe) (Windows, 56 720 781 bytes). **SHA-256:** `A5FB5FF8E26685453750C7DC13E6157E272719F4AA92154ADCC8B4E77330176C`.
+**Instalador de esta edición:** [TecNet.Finder.1.4.0.Setup.exe](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.0/TecNet.Finder.1.4.0.Setup.exe) (Windows x64, 57 070 126 bytes). **SHA-256:** `72836DAE6A1BBFD53245A8104B0E4044B0759FBDDDB45CB8713F8871F8DFAA01`.
 
 **Importante:** el ejecutable `TecNetFinder.exe` depende de los archivos de la carpeta `TecNetFinder/_internal`. Para distribuirlo, conserva toda la carpeta o utiliza el instalador; no copies únicamente el EXE.
 
@@ -120,14 +136,14 @@ La carpeta `site/` contiene la página del proyecto y una vista previa con slide
 
 ### Publicación y actualización de la página
 
-La descarga de esta edición se distribuye mediante [GitHub Releases](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1). El instalador de Windows y su SHA-256 se indican en la sección anterior.
+La descarga de esta edición se distribuye mediante [GitHub Releases](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0). El instalador de Windows y su SHA-256 se indican en la sección anterior.
 
 La página de este repositorio utiliza `site/project-config.json`, `ROADMAP.md` y `site/ROADMAP.md`. El Hub de proyectos es un repositorio independiente y mantiene su propio catálogo, historial y roadmap, sincronizados por separado.
 
-La guía técnica breve para el equipo de la Unidad 2 sigue pendiente: documentará **los archivos creados/modificados, la integración y las pruebas del código**, sin repetir teoría general sobre triplos.
+Los módulos de código intermedio y fases posteriores incluyen comentarios en español; en esta edición se documentaron 38 archivos conservando su lógica y número de líneas.
 
 Los archivos `site/index.html`, `site/tecnet-showcase.css` y `site/tecnet-showcase.js` aportan la demo visual en la página propia. La página del Hub conserva sus equivalentes en `projects/tecnet-finder/`.
 
 ## Licencia y documentación
 
-Consulta `ROADMAP.md` para la evolución del producto. La v1.3.1 consolida la distribución y el mantenimiento sin incorporar optimización ni código objeto. La siguiente etapa planificada es v1.4.0 — Compiler Update: optimización local pertinente al DSL y generación de código objeto (Unidades 3 y 4), con destino objetivo por definir. Language Lab pasa a v1.5.0 y Performance Update a v1.5.1. Las evidencias académicas anteriores permanecen separadas de la nueva entrega.
+NASM se redistribuye con su aviso de licencia en `_internal/Dependencias/NASM/LICENSE.txt`. Consulta `ROADMAP.md` para la evolución del producto. La siguiente etapa planificada es **v1.4.1 — Components & Setup Update**, con selección de componentes, mantenimiento de instalaciones y opciones de asistencia de IA. Language Lab y Performance Update mantienen las versiones v1.5.0 y v1.5.1. Las evidencias académicas anteriores permanecen separadas de la nueva entrega.
