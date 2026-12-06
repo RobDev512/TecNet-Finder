@@ -105,7 +105,7 @@ class OptimizadorLocal:
             correspondencia,
             len(triplos)
         )
-    
+
     def _es_optimizable(
         self, secuencia: tuple[Triplo, ...], usos: Counter
     ) -> bool:
