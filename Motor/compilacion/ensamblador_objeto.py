@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 from Motor.compilacion.codigo_objeto import ResultadoCodigoObjeto, extraer_codigo_maquina
@@ -16,13 +17,38 @@ class EnsambladorObjeto:
     def __init__(self, ejecutable: str | Path | None = None):
         self.ejecutable = ejecutable
 
+    def resolver_ejecutable(self) -> str:
+        # PyInstaller coloca los binarios internos en sys._MEIPASS.
+        # En la distribución nunca se busca otro NASM en el PATH.
+        if getattr(sys, "frozen", False):
+            base = getattr(sys, "_MEIPASS", None)
+            if base:
+                candidato = Path(base) / "Dependencias" / "NASM" / "nasm.exe"
+                if candidato.is_absolute() and candidato.is_file():
+                    return str(candidato.resolve())
+            raise ErrorEnsamblado("NASM no está disponible en la instalación. Reinstala TecNet Finder.")
+
+        nombre = str(self.ejecutable or ("nasm.exe" if os.name == "nt" else "nasm"))
+        ruta = Path(nombre)
+        if self.ejecutable is not None and (ruta.is_absolute() or ruta.parent != Path(".")):
+            # Una ruta explícita de desarrollo es una elección del llamador.
+            ejecutable = shutil.which(str(ruta.resolve()))
+            if ejecutable:
+                return str(Path(ejecutable).resolve())
+        else:
+            # Se evitan las búsquedas implícitas en el directorio de trabajo,
+            # incluso en Python 3.11 para Windows.
+            for entrada in os.environ.get("PATH", "").split(os.pathsep):
+                carpeta = Path(entrada.strip('"'))
+                if not carpeta.is_absolute():
+                    continue
+                ejecutable = shutil.which(str(carpeta / nombre))
+                if ejecutable:
+                    return str(Path(ejecutable).resolve())
+        raise ErrorEnsamblado("NASM no está disponible.")
+
     def ensamblar(self, ensamblador: str) -> ResultadoCodigoObjeto:
-        # En desarrollo se usa NASM del PATH o una ruta proporcionada.
-        # La selección del binario distribuido se incorporará al empaquetado.
-        ejecutable = shutil.which(str(self.ejecutable) if self.ejecutable else "nasm")
-        if not ejecutable:
-            raise ErrorEnsamblado("NASM no está disponible.")
-        ejecutable = str(Path(ejecutable).resolve())
+        ejecutable = self.resolver_ejecutable()
         try:
             with TemporaryDirectory(prefix="TNF-obj-") as temporal:
                 carpeta = Path(temporal)

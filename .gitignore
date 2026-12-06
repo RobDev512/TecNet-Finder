@@ -22,6 +22,9 @@ dist/
 # Dependencias locales de IA
 Dependencias/Ollama/
 
+# Paquete oficial de NASM para construir el instalador
+Dependencias/NASM/
+
 # Archivos temporales
 *.tmp
 *.log

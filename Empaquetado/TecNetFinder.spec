@@ -1,18 +1,25 @@
 # -*- mode: python ; coding: utf-8 -*-
 
 from pathlib import Path
+from runpy import run_path
 
 raiz_proyecto = Path(SPECPATH).resolve().parent
+
+# La compilación falla si falta el paquete de NASM verificado.
+preparar_nasm = run_path(str(raiz_proyecto / "Empaquetado" / "preparar_nasm.py"))["preparar_nasm"]
+nasm, licencia_nasm = preparar_nasm(raiz_proyecto)
+destino_nasm = "Dependencias/NASM"
 
 datos = [
     (str(raiz_proyecto / "Recursos"), "Recursos"),
     (str(raiz_proyecto / "Ejemplos"), "Ejemplos"),
+    (str(licencia_nasm), destino_nasm),
 ]
 
 analisis = Analysis(
     [str(raiz_proyecto / "principal.py")],
     pathex=[str(raiz_proyecto)],
-    binaries=[],
+    binaries=[(str(nasm), destino_nasm)],
     datas=datos,
     hiddenimports=[],
     hookspath=[],
