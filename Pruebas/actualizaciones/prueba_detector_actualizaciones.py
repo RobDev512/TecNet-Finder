@@ -161,14 +161,14 @@ def prueba_solicitud_oficial():
 
 
 @pytest.mark.parametrize("publicada,estado", [
-    ("v1.3.0", EstadoBusqueda.SIN_ACTUALIZACION),
     ("v1.3.1", EstadoBusqueda.SIN_ACTUALIZACION),
-    ("v1.3.2", EstadoBusqueda.ACTUALIZACION_DISPONIBLE),
+    ("v1.4.0", EstadoBusqueda.SIN_ACTUALIZACION),
+    ("v1.4.1", EstadoBusqueda.ACTUALIZACION_DISPONIBLE),
 ])
 def prueba_detector_usa_version_de_la_compilacion(publicada, estado):
     # Una candidata no debe ofrecer una actualización a su propia versión ni a una anterior.
     detector = DetectorActualizaciones(abrir=lambda *_a, **_k: io.BytesIO(json.dumps(release(publicada)).encode("utf-8")))
     resultado = detector.buscar()
-    assert resultado.version_instalada == VersionEstable(1, 3, 1)
+    assert resultado.version_instalada == VersionEstable(1, 4, 0)
     assert resultado.estado is estado
     assert resultado.instalador_verificable == (estado is EstadoBusqueda.ACTUALIZACION_DISPONIBLE)

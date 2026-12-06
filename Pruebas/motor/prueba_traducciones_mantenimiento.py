@@ -48,9 +48,9 @@ def prueba_catalogos_mantenimiento_completos():
         assert "desarrollo" not in catalogo["mantenimiento.actualizacion.descripcion"].lower() if idioma == "es" else True  # No anuncia funciones todavía en construcción.
 
 
-def prueba_version_de_compilacion_corresponde_a_v131():
+def prueba_version_de_compilacion_corresponde_a_v140():
     from Motor.configuracion.version_aplicacion import VERSION_ACTUAL, VERSION_DESARROLLO, VERSION_ESTABLE, VERSION_VISIBLE  # Consulta la única fuente de versión.
-    assert VERSION_ESTABLE == "1.3.1"  # Identifica la candidata que se validará antes de publicar.
+    assert VERSION_ESTABLE == "1.4.0"  # Identifica la candidata que se validará antes de publicar.
     assert VERSION_DESARROLLO == VERSION_ESTABLE  # Mantiene la constante compatible hasta iniciar la siguiente versión.
     assert VERSION_ACTUAL == VERSION_ESTABLE  # Evita presentar una compilación de desarrollo en la release final.
-    assert VERSION_VISIBLE == "v1.3.1"  # Muestra la identificación esperada en la interfaz.
+    assert VERSION_VISIBLE == "v1.4.0"  # Muestra la identificación esperada en la interfaz.

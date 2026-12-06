@@ -1,5 +1,5 @@
 ﻿#define MyAppName "TecNet Finder"
-#define MyAppVersion "1.3.1"
+#define MyAppVersion "1.4.0"
 #define MyAppPublisher "RobDev512"
 #define MyAppExeName "TecNetFinder.exe"
 
