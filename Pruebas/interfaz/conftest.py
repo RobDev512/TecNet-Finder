@@ -56,3 +56,16 @@ def selector_prueba(aplicacion_qt_compartida):
         yield selector
     finally:
         _liberar_ventanas(aplicacion_qt_compartida, [selector])
+
+
+@pytest.fixture
+def mantenimiento_prueba(aplicacion_qt_compartida):
+    # close() solo oculta el diálogo: no completa su destrucción nativa.
+    # Conservamos el árbol Qt hasta DeferredDelete, antes de otra prueba.
+    from Interfaz.ventanas.ventana_mantenimiento import VentanaMantenimiento
+
+    ventana = VentanaMantenimiento()
+    try:
+        yield ventana
+    finally:
+        _liberar_ventanas(aplicacion_qt_compartida, [ventana])

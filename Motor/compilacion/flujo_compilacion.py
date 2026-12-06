@@ -39,7 +39,7 @@ class FlujoCompilacion:  # Coordina en orden todas las etapas actualmente conect
             ensamblador_objeto if ensamblador_objeto is not None else EnsambladorObjeto()
         )
 
-    def analizar(self, codigo_fuente: str) -> ResultadoCompilacion:  # Ejecuta una compilación completa sobre el código recibido desde el editor.
+    def analizar(self, codigo_fuente: str, *, ensamblar: bool = True) -> ResultadoCompilacion:  # Ejecuta una compilación completa sobre el código recibido desde el editor.
         analizador_lexico = AnalizadorLexico()  # Crea un lexer independiente para la compilación actual.
         resultado_lexico = analizador_lexico.analizar(codigo_fuente)  # Obtiene todos los tokens válidos y diagnósticos léxicos encontrados.
 
@@ -134,10 +134,10 @@ class FlujoCompilacion:  # Coordina en orden todas las etapas actualmente conect
         # No producir un objeto si hubo fallos técnicos en las etapas previas.
         # Los errores del DSL sí permiten procesar los bloques válidos restantes.
         if codigo_intermedio is not None and not diagnosticos_generales:
-            self._generar_etapas_posteriores(resultado)
+            self._generar_etapas_posteriores(resultado, ensamblar=ensamblar)
         return resultado
 
-    def _generar_etapas_posteriores(self, resultado: ResultadoCompilacion) -> None:
+    def _generar_etapas_posteriores(self, resultado: ResultadoCompilacion, *, ensamblar: bool = True) -> None:
         """Conserva cada etapa terminada aunque la siguiente no esté disponible."""
         try:
             optimizacion = OptimizadorLocal().optimizar(resultado.codigo_intermedio)
@@ -167,6 +167,11 @@ class FlujoCompilacion:  # Coordina en orden todas las etapas actualmente conect
             resultado.ensamblador = GeneradorCodigoObjeto().generar(optimizacion.codigo)
         except (ValueError, TypeError, OverflowError) as error:
             resultado.fallo_etapa_posterior = FalloEtapaPosterior("traduccion", str(error))
+            return
+
+        # La interfaz puede diferir únicamente la llamada externa a NASM.
+        if not ensamblar:
+            resultado.ensamblado_pendiente = True
             return
 
         try:

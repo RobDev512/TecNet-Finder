@@ -123,6 +123,7 @@ class ResultadoCompilacion:  # Representa el resultado general que posteriorment
     ensamblador: str | None = None
     codigo_objeto: ResultadoCodigoObjeto | None = None
     fallo_etapa_posterior: FalloEtapaPosterior | None = None
+    ensamblado_pendiente: bool = False
 
 
     @property  # Construye dinámicamente una única colección con todos los diagnósticos existentes.

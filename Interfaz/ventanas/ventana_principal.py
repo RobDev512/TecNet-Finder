@@ -36,6 +36,8 @@ from Interfaz.resultados.panel_diagnosticos import PanelDiagnosticos  # Proporci
 from Interfaz.resultados.panel_resultados import PanelResultados  # Proporciona las pestañas y tablas donde se presentan los resultados.
 from Interfaz.ventanas.barra_titulo import BarraTitulo  # Proporciona la barra personalizada utilizada por la ventana principal.
 from Interfaz.ventanas.ventana_mantenimiento import VentanaMantenimiento  # Proporciona acceso al Centro de estabilidad y mantenimiento.
+from Motor.compilacion.trabajo_ensamblado import TrabajoEnsamblado
+from Motor.compilacion.modelos import FalloEtapaPosterior
 from Motor.compilacion.flujo_compilacion import FlujoCompilacion  # Coordina las fases formales actualmente disponibles.
 
 
@@ -114,6 +116,10 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
         self._cargar_icono()  # Carga el recurso oficial de la aplicación.
         self._construir_interfaz()  # Construye todos los componentes visuales.
         self._configurar_atajos()  # Activa F11 y Escape para pantalla completa.
+        self._trabajo_ensamblado = None
+        self._consulta_ensamblado = QTimer(self)
+        self._consulta_ensamblado.setInterval(40)
+        self._consulta_ensamblado.timeout.connect(self._recoger_ensamblado)
 
     def _ruta_recurso(self, nombre_archivo: str) -> Path:
         return ruta_marca(nombre_archivo)  # Recupera los recursos de identidad visual desde la carpeta Marca centralizada.
@@ -933,6 +939,8 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
             manejador.requestActivate()  # Solicita adicionalmente la activación desde la capa nativa.
 
     def _analizar_codigo(self) -> None:  # Ejecuta FlujoCompilacion sobre exactamente el contenido actual del editor.
+        if self._trabajo_ensamblado is not None:
+            return
         codigo_fuente = self.editor_codigo.toPlainText()  # Recupera el texto completo escrito por el usuario.
 
         if not codigo_fuente.strip():  # Comprueba que exista al menos una instrucción o fragmento.
@@ -940,7 +948,7 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
             return  # Mantiene intacto el estado actual.
 
         try:  # Protege la interfaz frente a fallos inesperados fuera de los diagnósticos normales.
-            resultado = self.flujo.analizar(codigo_fuente)  # Ejecuta las fases disponibles mediante Motor.
+            resultado = self.flujo.analizar(codigo_fuente, ensamblar=False)  # NASM se ejecuta fuera del hilo gráfico.
         except Exception as error:  # Atiende una excepción interna que no pudo expresarse como diagnóstico formal.
             self._limpiar_resultados_conservando_entrada()  # Elimina resultados anteriores para impedir mostrar información obsoleta.
             self._mostrar_estado_error_interno()  # Deja la barra general en un estado coherente.
@@ -952,6 +960,42 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
         self.editor_codigo.mostrar_diagnosticos(resultado.diagnosticos)  # Dibuja las ondas directamente sobre el código.
         self.panel_resultados.mostrar_resultado(resultado)  # Actualiza resumen, tablas y vistas de análisis.
         self._actualizar_estado(resultado)  # Actualiza finalmente la barra informativa superior.
+        self._programar_ensamblado(resultado)
+
+    def _programar_ensamblado(self, resultado) -> None:
+        if not resultado.ensamblado_pendiente or not resultado.ensamblador:
+            return
+        try:
+            trabajo = TrabajoEnsamblado(self.flujo.ensamblador_objeto, resultado.ensamblador)
+        except Exception as error:
+            resultado.ensamblado_pendiente = False
+            resultado.fallo_etapa_posterior = FalloEtapaPosterior("ensamblado", str(error))
+            self.panel_resultados.visor_codigo_objeto.actualizar_ensamblado(resultado)
+            return
+        self._trabajo_ensamblado = (resultado, trabajo)
+        self.panel_resultados.boton_analizar.setEnabled(False)
+        self._consulta_ensamblado.start()
+
+    def _recoger_ensamblado(self) -> None:
+        # El temporizador pertenece a la ventana; el trabajador no usa Qt.
+        if self._trabajo_ensamblado is None:
+            self._consulta_ensamblado.stop()
+            return
+        resultado, trabajo = self._trabajo_ensamblado
+        salida = trabajo.consultar()
+        if salida is None:
+            return
+        self._consulta_ensamblado.stop()
+        self._trabajo_ensamblado = None
+        self.panel_resultados.boton_analizar.setEnabled(True)
+        resultado.ensamblado_pendiente = False
+        # Una edición, limpieza o cierre invalida la salida anterior.
+        if (self.cierre_autorizado or self.panel_resultados.resultado_actual is not resultado
+                or self.panel_resultados.codigo_fuente_resultado != self.editor_codigo.toPlainText()):
+            return
+        resultado.codigo_objeto = salida.objeto
+        resultado.fallo_etapa_posterior = salida.fallo
+        self.panel_resultados.visor_codigo_objeto.actualizar_ensamblado(resultado)
 
     def _actualizar_estado(self, resultado) -> None:  # Construye el resumen visible según errores, advertencias y subredes obtenidas.
         cantidad_errores = sum(1 for diagnostico in resultado.diagnosticos if diagnostico.severidad == "error")  # Cuenta exclusivamente diagnósticos bloqueantes.
@@ -1009,6 +1053,8 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
     def closeEvent(self, evento) -> None:  # Reproduce la animación final antes de permitir realmente el cierre.
         coordinador = getattr(self, "coordinador_actualizaciones", None)
         if self.cierre_autorizado:  # Comprueba si la animación ya terminó y esta es la segunda solicitud.
+            self._consulta_ensamblado.stop()
+            self._trabajo_ensamblado = None
             evento.accept()  # Permite que Qt cierre definitivamente TecNet Finder.
             if coordinador is not None:
                 coordinador.confirmar_cierre()

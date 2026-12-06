@@ -22,9 +22,9 @@ def _aplicacion() -> QApplication:
     return QApplication.instance() or QApplication([])  # Reutiliza Qt durante toda la sesión de pruebas.
 
 
-def prueba_mantenimiento_no_sustituye_delegado_del_selector():
+def prueba_mantenimiento_no_sustituye_delegado_del_selector(mantenimiento_prueba):
     _aplicacion()  # Inicializa los controles de PySide6.
-    ventana = VentanaMantenimiento()  # Construye la ventana con sus filtros de niveles.
+    ventana = mantenimiento_prueba  # Reutiliza la ventana administrada por el fixture.
     selector = ventana.selector_nivel  # Recupera el selector de Registros.
     assert isinstance(selector, SelectorNivelesRegistros)  # Comprueba que sigue instalado el componente visual aprobado.
     delegado = selector.delegado_opciones  # Conserva el delegado que pinta las opciones redondeadas.
@@ -32,12 +32,12 @@ def prueba_mantenimiento_no_sustituye_delegado_del_selector():
     assert selector.view().itemDelegate() is delegado  # Impide que vuelva a instalarse el delegado rectangular anterior.
     assert selector.view().objectName() == "OpcionesInstruccionTriplo"  # Mantiene la lista heredada del visor de triplos.
     assert ventana._ajuste_mantenimiento.flecha is None  # Impide superponer la flecha antigua sobre la personalizada.
-    ventana.close()  # Libera el diálogo de prueba.
+    ventana.close()  # Oculta el diálogo; el fixture completa la destrucción nativa.
 
 
-def prueba_apertura_real_conserva_el_estilo_del_selector():
+def prueba_apertura_real_conserva_el_estilo_del_selector(mantenimiento_prueba):
     app = _aplicacion()  # Recupera la aplicación antes de mostrar la ventana.
-    ventana = VentanaMantenimiento()  # Construye el mismo diálogo que abre el usuario.
+    ventana = mantenimiento_prueba  # Reutiliza el diálogo real administrado por el fixture.
     selector = ventana.selector_nivel  # Conserva la referencia a su filtro.
     delegado = selector.delegado_opciones  # Identifica la implementación visual antes de mostrarlo.
     ventana.show()  # Activa la apertura que anteriormente reinstalaba el delegado antiguo.
@@ -45,4 +45,4 @@ def prueba_apertura_real_conserva_el_estilo_del_selector():
     app.processEvents()  # Permite completar la actualización diferida del Centro de mantenimiento.
     assert selector.view().itemDelegate() is delegado  # Comprueba que la apertura no reemplaza las opciones redondeadas.
     assert selector.count() >= 1 and selector.itemData(0) == ""  # Conserva los valores del filtro de registros.
-    ventana.close()  # Finaliza la prueba sin alterar los archivos de registro.
+    ventana.close()  # Oculta el diálogo; el fixture libera también sus controles.

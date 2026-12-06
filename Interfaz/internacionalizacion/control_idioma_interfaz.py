@@ -489,13 +489,10 @@ class ControlIdiomaInterfaz:
             return
 
         claves_pestanas = ("resultados.fases.codigo_intermedio", "resultados.fases.optimizacion", "resultados.fases.codigo_objeto")
-        claves_textos = ("resultados.fases.unidad2", "resultados.fases.unidad3", "resultados.fases.unidad4")
-
-        for indice, (clave_pestana, clave_texto) in enumerate(zip(claves_pestanas, claves_textos)):
-            self.pestanas_fases.setTabText(indice, self._t(clave_pestana))  # Actualiza los títulos sin reemplazar los resultados.
-            visor = self.pestanas_fases.widget(indice)  # Obtiene la implementación real de cada fase.
-            if indice > 0 and visor is not None and hasattr(visor, "setPlainText"):
-                visor.setPlainText(self._t(clave_texto))  # Conserva los mensajes futuros de Optimización y Código objeto.
+        for indice, clave_pestana in enumerate(claves_pestanas):
+            self.pestanas_fases.setTabText(indice, self._t(clave_pestana))
+        self.ventana.panel_resultados.visor_optimizacion.establecer_idioma(self.gestor.idioma)
+        self.ventana.panel_resultados.visor_codigo_objeto.establecer_idioma(self.gestor.idioma)
 
         self.ventana.panel_resultados.visor_triplos.establecer_textos(
             encabezado=self._t("resultados.triplos.comprobacion"),  # Traduce el encabezado de la tercera columna.
