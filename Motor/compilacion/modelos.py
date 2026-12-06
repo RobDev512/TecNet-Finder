@@ -17,11 +17,15 @@
 # resultado general producido por el flujo de compilación.
 # ============================================================
 
+from typing import Literal
 from dataclasses import dataclass, field  # Proporciona clases de datos y fábricas seguras para colecciones con valores predeterminados.
 
 from Motor.compilacion.diagnosticos import Diagnostico  # Permite utilizar la misma estructura de errores y advertencias en los resultados de todas las fases.
 from Motor.compilacion.triplos import ResultadoIntermedio  # Conserva la secuencia de triplos generada por el compilador.
 from Motor.compilacion.interprete_triplos import ResultadoEjecucion  # Guarda los valores y las comprobaciones obtenidos al ejecutar los triplos.
+
+from Compilador.optimizador_local import ResultadoOptimizacion
+from Motor.compilacion.codigo_objeto import ResultadoCodigoObjeto
 
 
 @dataclass(frozen=True)  # Mantiene inmutable cada token después de que el analizador léxico lo reconoce.
@@ -96,6 +100,13 @@ class SubredVLSM:  # Representa una subred generada por la calculadora VLSM de T
     nombre_red: str  # Conserva NAME o utiliza la IP base como identificador cuando el nombre no fue especificado.
 
 
+@dataclass(frozen=True)
+class FalloEtapaPosterior:
+    """Fallo técnico posterior al código intermedio, independiente del DSL."""
+    etapa: Literal["optimizacion", "traduccion", "ensamblado"]
+    detalle: str
+
+
 @dataclass  # Reúne en una sola estructura todo lo producido durante una compilación.
 class ResultadoCompilacion:  # Representa el resultado general que posteriormente utiliza la interfaz.
     resultado_lexico: ResultadoLexico  # Conserva íntegramente la salida obtenida durante el análisis léxico.
@@ -106,6 +117,13 @@ class ResultadoCompilacion:  # Representa el resultado general que posteriorment
     diagnosticos_generales: list[Diagnostico] = field(default_factory=list)  # Conserva fallos técnicos controlados que no pertenecen a una fase formal concreta.
     codigo_intermedio: ResultadoIntermedio | None = None  # Conserva los triplos de los bloques válidos cuando esta fase se ejecuta.
     ejecucion_intermedia: ResultadoEjecucion | None = None  # Conserva los resultados de cada triplo y sus comprobaciones para la interfaz.
+    # Las nuevas salidas no sustituyen los triplos ni los resultados VLSM.
+    optimizacion: ResultadoOptimizacion | None = None
+    ejecucion_optimizada: ResultadoEjecucion | None = None
+    ensamblador: str | None = None
+    codigo_objeto: ResultadoCodigoObjeto | None = None
+    fallo_etapa_posterior: FalloEtapaPosterior | None = None
+
 
     @property  # Construye dinámicamente una única colección con todos los diagnósticos existentes.
     def diagnosticos(self) -> list[Diagnostico]:  # Devuelve errores y advertencias respetando el orden de las etapas del flujo.

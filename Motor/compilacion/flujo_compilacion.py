@@ -14,22 +14,31 @@
 # conserva los bloques válidos y reúne todo en un único
 # ResultadoCompilacion utilizado posteriormente por la interfaz.
 #
-# Conforme avance Lenguajes y Autómatas II, este mismo flujo
-# podrá incorporar las siguientes etapas del compilador.
+# También optimiza, traduce a ensamblador x86-64 y genera
+# código objeto COFF, sin ejecutar instrucciones nativas.
 # ============================================================
 
 from Compilador.analizador_lexico import AnalizadorLexico  # Proporciona la primera fase encargada de convertir el código fuente en tokens.
 from Compilador.analizador_semantico import AnalizadorSemantico  # Proporciona la fase que valida el significado de los bloques sintácticamente correctos.
 from Compilador.analizador_sintactico import AnalizadorSintactico  # Proporciona la fase que comprueba el orden gramatical de los tokens reconocidos.
+from Compilador.generador_codigo_objeto import GeneradorCodigoObjeto
+from Compilador.optimizador_local import OptimizadorLocal
+from Motor.compilacion.ensamblador_objeto import EnsambladorObjeto, ErrorEnsamblado
 from Compilador.generador_triplos import GeneradorTriplos  # Traduce cada bloque válido a operaciones intermedias numeradas.
 from Motor.compilacion.advertencias import generar_advertencias  # Genera recomendaciones no bloqueantes independientes de las fases formales.
 from Motor.compilacion.diagnosticos import crear_diagnostico  # Permite construir diagnósticos generales cuando ocurre un fallo técnico controlado.
 from Motor.compilacion.interprete_triplos import InterpreteTriplos  # Ejecuta triplos y registra sus comprobaciones para el visor.
-from Motor.compilacion.modelos import BloqueRed, ResultadoCompilacion, Token  # Proporciona los modelos utilizados para reunir resultados y localizar elementos originales.
+from Motor.compilacion.modelos import BloqueRed, FalloEtapaPosterior, ResultadoCompilacion, Token  # Proporciona los modelos utilizados para reunir resultados y localizar elementos originales.
 from Redes.calculadora_vlsm import ErrorCalculoVLSM, calcular_vlsm  # Proporciona el cálculo VLSM y su excepción técnica controlada.
 
 
 class FlujoCompilacion:  # Coordina en orden todas las etapas actualmente conectadas dentro de TecNet Finder.
+    def __init__(self, ensamblador_objeto: EnsambladorObjeto | None = None):
+        # Permite proporcionar una ruta de NASM o un servicio de prueba.
+        self.ensamblador_objeto = (
+            ensamblador_objeto if ensamblador_objeto is not None else EnsambladorObjeto()
+        )
+
     def analizar(self, codigo_fuente: str) -> ResultadoCompilacion:  # Ejecuta una compilación completa sobre el código recibido desde el editor.
         analizador_lexico = AnalizadorLexico()  # Crea un lexer independiente para la compilación actual.
         resultado_lexico = analizador_lexico.analizar(codigo_fuente)  # Obtiene todos los tokens válidos y diagnósticos léxicos encontrados.
@@ -111,7 +120,7 @@ class FlujoCompilacion:  # Coordina en orden todas las etapas actualmente conect
                 )
             )  # Agrega ADV-001 únicamente cuando realmente existe una combinación de errores y resultados VLSM.
 
-        return ResultadoCompilacion(
+        resultado = ResultadoCompilacion(
             resultado_lexico=resultado_lexico,  # Conserva íntegramente los tokens y errores producidos por el lexer.
             resultado_sintactico=resultado_sintactico,  # Conserva bloques, errores y representaciones producidas por el parser.
             resultado_semantico=resultado_semantico,  # Conserva los bloques definitivamente aceptados por las reglas actuales.
@@ -120,7 +129,51 @@ class FlujoCompilacion:  # Coordina en orden todas las etapas actualmente conect
             diagnosticos_generales=diagnosticos_generales,  # Incluye cualquier protección técnica que haya sido necesaria.
             codigo_intermedio=codigo_intermedio,  # Expone el código intermedio sin cambiar los argumentos anteriores.
             ejecucion_intermedia=ejecucion_intermedia,  # Entrega sus comprobaciones al resultado final de compilación.
-        )  # Devuelve a la interfaz una sola estructura con toda la información producida durante la compilación.
+        )  # Reúne las salidas de las etapas anteriores.
+
+        # No producir un objeto si hubo fallos técnicos en las etapas previas.
+        # Los errores del DSL sí permiten procesar los bloques válidos restantes.
+        if codigo_intermedio is not None and not diagnosticos_generales:
+            self._generar_etapas_posteriores(resultado)
+        return resultado
+
+    def _generar_etapas_posteriores(self, resultado: ResultadoCompilacion) -> None:
+        """Conserva cada etapa terminada aunque la siguiente no esté disponible."""
+        try:
+            optimizacion = OptimizadorLocal().optimizar(resultado.codigo_intermedio)
+            ejecucion = InterpreteTriplos().ejecutar(optimizacion.codigo)
+            # Comprobar los valores retenidos y su procedencia antes de traducir.
+            originales = resultado.codigo_intermedio.triplos
+            optimizados = optimizacion.codigo.triplos
+            correspondencia = optimizacion.correspondencia
+            if (len(correspondencia) != len(optimizados)
+                    or set(correspondencia.values()) != set(ejecucion.valores)):
+                raise ValueError("Correspondencia de triplos optimizados incompleta.")
+            for anterior, nuevo in correspondencia.items():
+                if (resultado.ejecucion_intermedia.valores[anterior] != ejecucion.valores[nuevo]
+                        or originales[anterior].origen != optimizados[nuevo].origen):
+                    raise ValueError("La optimización alteró un resultado o su procedencia.")
+        except (ValueError, TypeError, OverflowError, KeyError, IndexError) as error:
+            resultado.fallo_etapa_posterior = FalloEtapaPosterior("optimizacion", str(error))
+            return
+
+        resultado.optimizacion = optimizacion
+        resultado.ejecucion_optimizada = ejecucion
+        # Una entrada sin bloques válidos no produce un objeto exportable.
+        if not optimizacion.codigo.triplos:
+            return
+
+        try:
+            resultado.ensamblador = GeneradorCodigoObjeto().generar(optimizacion.codigo)
+        except (ValueError, TypeError, OverflowError) as error:
+            resultado.fallo_etapa_posterior = FalloEtapaPosterior("traduccion", str(error))
+            return
+
+        try:
+            resultado.codigo_objeto = self.ensamblador_objeto.ensamblar(resultado.ensamblador)
+        except (ErrorEnsamblado, OSError) as error:
+            resultado.fallo_etapa_posterior = FalloEtapaPosterior("ensamblado", str(error))
+
 
     def _localizar_token_host(self, tokens: list[Token], bloque: BloqueRed, indice_host: int) -> Token | None:  # Reconstruye el bloque original para localizar una cantidad HOSTS concreta.
         for indice_inicio, token_inicio in enumerate(tokens):  # Busca posibles comienzos de instrucciones dentro de la secuencia léxica completa.
