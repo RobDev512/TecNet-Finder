@@ -484,17 +484,17 @@ class ControlIdiomaInterfaz:
         for boton in visor.findChildren(QPushButton, "BotonGuardarArbol"):
             self._establecer_ayuda(boton, "resultados.arbol.guardar_png")
 
-    def _aplicar_fases_posteriores(self) -> None:
-        if self.pestanas_fases is None or self.pestanas_fases.count() < 3:
-            return
+    def _aplicar_fases_posteriores(self) -> None:  # Traduce las pestañas y los controles de código intermedio, optimización y código objeto.
+        if self.pestanas_fases is None or self.pestanas_fases.count() < 3:  # Comprueba que el contenedor de fases esté construido con las tres pestañas esperadas.
+            return  # Evita acceder a los visores antes de que sus pestañas existan.
 
-        claves_pestanas = ("resultados.fases.codigo_intermedio", "resultados.fases.optimizacion", "resultados.fases.codigo_objeto")
-        for indice, clave_pestana in enumerate(claves_pestanas):
-            self.pestanas_fases.setTabText(indice, self._t(clave_pestana))
-        self.ventana.panel_resultados.visor_optimizacion.establecer_idioma(self.gestor.idioma)
-        self.ventana.panel_resultados.visor_codigo_objeto.establecer_idioma(self.gestor.idioma)
+        claves_pestanas = ("resultados.fases.codigo_intermedio", "resultados.fases.optimizacion", "resultados.fases.codigo_objeto")  # Define las claves de traducción en el mismo orden que las pestañas visibles.
+        for indice, clave_pestana in enumerate(claves_pestanas):  # Recorre las claves traducibles de las tres pestañas de fases posteriores.
+            self.pestanas_fases.setTabText(indice, self._t(clave_pestana))  # Actualiza la etiqueta visible de cada pestaña sin reconstruir sus resultados.
+        self.ventana.panel_resultados.visor_optimizacion.establecer_idioma(self.gestor.idioma)  # Propaga el idioma al visor de optimización para traducir estadísticas y transformaciones.
+        self.ventana.panel_resultados.visor_codigo_objeto.establecer_idioma(self.gestor.idioma)  # Propaga el idioma al visor de código objeto para traducir sus opciones y mensajes.
 
-        self.ventana.panel_resultados.visor_triplos.establecer_textos(
+        self.ventana.panel_resultados.visor_triplos.establecer_textos(  # Actualiza las cadenas del visor base que presenta la representación intermedia original.
             encabezado=self._t("resultados.triplos.comprobacion"),  # Traduce el encabezado de la tercera columna.
             copiar=self._t("resultados.triplos.copiar"),  # Traduce la acción de copiado.
             vacio=self._t("resultados.triplos.vacio"),  # Traduce el mensaje inicial.
@@ -508,11 +508,11 @@ class ControlIdiomaInterfaz:
             fuente=self._t("resultados.triplos.fuente"),  # Explica cómo consultar la expresión original.
             contador_filtrado=self._t("resultados.triplos.contador_filtrado"),  # Traduce el número de operaciones visibles respecto al total.
             grupo=self._t("resultados.triplos.grupo"),  # Presenta los encabezados agrupados de cada red en el idioma vigente.
-            ayudas={
-                "INICIAR_RED": self._t("resultados.triplos.ayuda.iniciar_red"),
-                "SOLICITUD": self._t("resultados.triplos.ayuda.solicitud"),
-                "ASIGNAR_VLSM": self._t("resultados.triplos.ayuda.asignar_vlsm"),
-                "SIGUIENTE_CURSOR": self._t("resultados.triplos.ayuda.siguiente_cursor"),
+            ayudas={  # Construye las explicaciones localizadas de las operaciones VLSM para los tooltips.
+                "INICIAR_RED": self._t("resultados.triplos.ayuda.iniciar_red"),  # Traduce la ayuda del operador que inicializa una red base.
+                "SOLICITUD": self._t("resultados.triplos.ayuda.solicitud"),  # Traduce la ayuda de la operación que prepara una solicitud de hosts.
+                "ASIGNAR_VLSM": self._t("resultados.triplos.ayuda.asignar_vlsm"),  # Traduce la ayuda de la operación que asigna una subred.
+                "SIGUIENTE_CURSOR": self._t("resultados.triplos.ayuda.siguiente_cursor"),  # Traduce la ayuda de la operación que avanza el cursor de red.
             },  # Aplica ayudas del idioma actual sin recalcular los triplos.
         )  # Actualiza únicamente textos visibles y no altera los triplos ya calculados.
 

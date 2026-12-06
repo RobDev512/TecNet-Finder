@@ -17,15 +17,15 @@
 # resultado general producido por el flujo de compilación.
 # ============================================================
 
-from typing import Literal
+from typing import Literal  # Importa Literal para limitar el nombre de la etapa técnica que puede fallar.
 from dataclasses import dataclass, field  # Proporciona clases de datos y fábricas seguras para colecciones con valores predeterminados.
 
 from Motor.compilacion.diagnosticos import Diagnostico  # Permite utilizar la misma estructura de errores y advertencias en los resultados de todas las fases.
 from Motor.compilacion.triplos import ResultadoIntermedio  # Conserva la secuencia de triplos generada por el compilador.
 from Motor.compilacion.interprete_triplos import ResultadoEjecucion  # Guarda los valores y las comprobaciones obtenidos al ejecutar los triplos.
 
-from Compilador.optimizador_local import ResultadoOptimizacion
-from Motor.compilacion.codigo_objeto import ResultadoCodigoObjeto
+from Compilador.optimizador_local import ResultadoOptimizacion  # Importa el resultado con los triplos optimizados y la correspondencia de índices.
+from Motor.compilacion.codigo_objeto import ResultadoCodigoObjeto  # Importa el resultado binario del ensamblado y su representación textual.
 
 
 @dataclass(frozen=True)  # Mantiene inmutable cada token después de que el analizador léxico lo reconoce.
@@ -100,11 +100,11 @@ class SubredVLSM:  # Representa una subred generada por la calculadora VLSM de T
     nombre_red: str  # Conserva NAME o utiliza la IP base como identificador cuando el nombre no fue especificado.
 
 
-@dataclass(frozen=True)
-class FalloEtapaPosterior:
-    """Fallo técnico posterior al código intermedio, independiente del DSL."""
-    etapa: Literal["optimizacion", "traduccion", "ensamblado"]
-    detalle: str
+@dataclass(frozen=True)  # Define un fallo técnico inmutable que puede comunicarse a la interfaz.
+class FalloEtapaPosterior:  # Representa un fallo de las fases posteriores sin convertirlo en diagnóstico del DSL.
+    """Fallo técnico posterior al código intermedio, independiente del DSL."""  # Documenta la independencia del fallo respecto a los errores del lenguaje fuente.
+    etapa: Literal["optimizacion", "traduccion", "ensamblado"]  # Restringe la etapa a optimización, traducción o ensamblado.
+    detalle: str  # Conserva el mensaje técnico que explica la causa del fallo.
 
 
 @dataclass  # Reúne en una sola estructura todo lo producido durante una compilación.
@@ -118,12 +118,12 @@ class ResultadoCompilacion:  # Representa el resultado general que posteriorment
     codigo_intermedio: ResultadoIntermedio | None = None  # Conserva los triplos de los bloques válidos cuando esta fase se ejecuta.
     ejecucion_intermedia: ResultadoEjecucion | None = None  # Conserva los resultados de cada triplo y sus comprobaciones para la interfaz.
     # Las nuevas salidas no sustituyen los triplos ni los resultados VLSM.
-    optimizacion: ResultadoOptimizacion | None = None
-    ejecucion_optimizada: ResultadoEjecucion | None = None
-    ensamblador: str | None = None
-    codigo_objeto: ResultadoCodigoObjeto | None = None
-    fallo_etapa_posterior: FalloEtapaPosterior | None = None
-    ensamblado_pendiente: bool = False
+    optimizacion: ResultadoOptimizacion | None = None  # Conserva la nueva representación optimizada o None si todavía no existe.
+    ejecucion_optimizada: ResultadoEjecucion | None = None  # Conserva los valores y comprobaciones del código optimizado.
+    ensamblador: str | None = None  # Conserva el texto NASM si se completó la traducción.
+    codigo_objeto: ResultadoCodigoObjeto | None = None  # Conserva los bytes y listado del objeto una vez ensamblado correctamente.
+    fallo_etapa_posterior: FalloEtapaPosterior | None = None  # Almacena el fallo técnico sin destruir las salidas de las fases anteriores.
+    ensamblado_pendiente: bool = False  # Indica que la llamada externa a NASM quedó diferida para el hilo trabajador.
 
 
     @property  # Construye dinámicamente una única colección con todos los diagnósticos existentes.
@@ -135,7 +135,7 @@ class ResultadoCompilacion:  # Representa el resultado general que posteriorment
             *diagnosticos_semanticos,  # Incorpora los problemas relacionados con significado y capacidad de las redes.
             *self.diagnosticos_generales,  # Añade cualquier fallo técnico controlado producido por el flujo.
             *self.advertencias,  # Coloca finalmente las recomendaciones que no afectan la validez formal.
-        ]
+        ]  # Finaliza la lista ordenada de diagnósticos y advertencias del lenguaje.
 
     @property  # Expone automáticamente los bloques que deben considerarse aceptados por el estado actual del flujo.
     def bloques_validos(self) -> list[BloqueRed]:  # Devuelve los bloques preparados para las siguientes etapas.

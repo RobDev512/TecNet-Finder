@@ -180,8 +180,8 @@ class ControlCierreInterfaz(QObject):
         self._dialogos_principales_preparados = True
 
     def _analizar_codigo(self, *_argumentos) -> None:
-        if self.ventana._trabajo_ensamblado is not None:
-            return
+        if self.ventana._trabajo_ensamblado is not None:  # Comprueba si existe un trabajo de NASM que todavía impide iniciar otro análisis.
+            return  # Evita iniciar una compilación concurrente mientras el ensamblado sigue activo.
         codigo_fuente = self.ventana.editor_codigo.toPlainText()
 
         if not codigo_fuente.strip():
@@ -193,7 +193,7 @@ class ControlCierreInterfaz(QObject):
             return
 
         try:
-            resultado = self.ventana.flujo.analizar(codigo_fuente, ensamblar=False)
+            resultado = self.ventana.flujo.analizar(codigo_fuente, ensamblar=False)  # Ejecuta las fases de análisis y traducción sin invocar NASM en el hilo gráfico.
         except Exception as error:
             self.ventana._limpiar_resultados_conservando_entrada()
             self.ventana._mostrar_estado_error_interno()
@@ -209,7 +209,7 @@ class ControlCierreInterfaz(QObject):
         self.ventana.editor_codigo.mostrar_diagnosticos(resultado.diagnosticos)
         self.ventana.panel_resultados.mostrar_resultado(resultado)
         self.ventana._actualizar_estado(resultado)
-        self.ventana._programar_ensamblado(resultado)
+        self.ventana._programar_ensamblado(resultado)  # Programa el ensamblado diferido después de que se presentaron las salidas previas.
 
     def _exportar_excel(self, *_argumentos) -> None:
         panel = self.ventana.panel_resultados

@@ -33,7 +33,7 @@ def prueba_suma_con_referencia():  # Comprueba suma con referencia mediante un c
     assert ejecucion.valores[1] == 62  # Verifica el resultado numérico o de red obtenido al ejecutar el triplo.
     assert ejecucion.comprobaciones[1] == "(0) + 10 -> 52 + 10 = 62 -> (1) = 62"  # Comprueba el desarrollo que aparecerá en la futura interfaz.
 
-@pytest.mark.parametrize("valor", [0, -5])
+@pytest.mark.parametrize("valor", [0, -5])  # Parametriza la prueba para ejecutar cada caso de 'valor' con los valores declarados.
 def prueba_logaritmo_invalido(valor):  # Comprueba logaritmo invalido mediante un caso reproducible.
     codigo = ResultadoIntermedio()  # Prepara una secuencia de triplos para esta comprobación.
     codigo.agregar("LOG2", valor)  # Agrega la operación y conserva su origen o referencia.
@@ -111,27 +111,27 @@ def prueba_red_ipv4_invalida():  # Comprueba red ipv4 invalida mediante un caso 
         InterpreteTriplos().ejecutar(codigo)  # Ejecuta la operación necesaria para la prueba o el procesamiento.
 
 
-@pytest.mark.parametrize("hosts, tamano", [(1, 4), (2, 4), (3, 8), (30, 32), (31, 64), (50, 64), (16777214, 16777216)])
-def prueba_solicitud_constante_equivale_a_triplos_originales(hosts, tamano):
+@pytest.mark.parametrize("hosts, tamano", [(1, 4), (2, 4), (3, 8), (30, 32), (31, 64), (50, 64), (16777214, 16777216)])  # Parametriza la prueba para ejecutar cada caso de 'hosts, tamano' con los valores declarados.
+def prueba_solicitud_constante_equivale_a_triplos_originales(hosts, tamano):  # Define el caso de prueba: solicitud constante equivale a triplos originales.
     # Contrasta las operaciones de red, no los índices de ambas secuencias.
-    original = GeneradorTriplos().generar([BloqueRed("10.0.0.0", "/8", [hosts], "Red", 1)])
-    compacto = ResultadoIntermedio()
-    inicio = compacto.agregar("INICIAR_RED", "10.0.0.0", "/8", origen=original.triplos[0].origen)
-    solicitud = compacto.agregar("SOLICITUD", hosts, tamano, origen=original.triplos[5].origen)
-    asignacion = compacto.agregar("ASIGNAR_VLSM", ReferenciaTriplo(inicio.indice), ReferenciaTriplo(solicitud.indice), origen=original.triplos[6].origen)
-    compacto.agregar("SIGUIENTE_CURSOR", ReferenciaTriplo(asignacion.indice), origen=original.triplos[7].origen)
-    interprete = InterpreteTriplos()
-    valores_originales = interprete.ejecutar(original).valores
-    valores_compactos = interprete.ejecutar(compacto).valores
-    assert [valores_originales[i] for i in (0, 5, 6, 7)] == [valores_compactos[i] for i in range(4)]
-    assert len(original.triplos) == 8
-    assert len(compacto.triplos) == 4
+    original = GeneradorTriplos().generar([BloqueRed("10.0.0.0", "/8", [hosts], "Red", 1)])  # Guarda en original el resultado de GeneradorTriplos().generar([BloqueRed('10.0.0.0', '/8', [hosts], 'Red', 1)]).
+    compacto = ResultadoIntermedio()  # Guarda en compacto el resultado de ResultadoIntermedio().
+    inicio = compacto.agregar("INICIAR_RED", "10.0.0.0", "/8", origen=original.triplos[0].origen)  # Guarda en inicio el resultado de compacto.agregar('INICIAR_RED', '10.0.0.0', '/8', origen=original.triplos[0].origen).
+    solicitud = compacto.agregar("SOLICITUD", hosts, tamano, origen=original.triplos[5].origen)  # Guarda en solicitud el resultado de compacto.agregar('SOLICITUD', hosts, tamano, origen=original.triplos[5].origen).
+    asignacion = compacto.agregar("ASIGNAR_VLSM", ReferenciaTriplo(inicio.indice), ReferenciaTriplo(solicitud.indice), origen=original.triplos[6].origen)  # Guarda en asignacion el resultado de compacto.agregar('ASIGNAR_VLSM', ReferenciaTriplo(inicio.indice), ReferenciaTriplo(solicitud.indice), origen=original.triplos[6].origen).
+    compacto.agregar("SIGUIENTE_CURSOR", ReferenciaTriplo(asignacion.indice), origen=original.triplos[7].origen)  # Inserta un triplo 'SIGUIENTE_CURSOR' con los operandos ReferenciaTriplo(asignacion.indice) en compacto.
+    interprete = InterpreteTriplos()  # Guarda en interprete el resultado de InterpreteTriplos().
+    valores_originales = interprete.ejecutar(original).valores  # Establece valores_originales con interprete.ejecutar(original).valores para preparar o registrar el estado de prueba.
+    valores_compactos = interprete.ejecutar(compacto).valores  # Establece valores_compactos con interprete.ejecutar(compacto).valores para preparar o registrar el estado de prueba.
+    assert [valores_originales[i] for i in (0, 5, 6, 7)] == [valores_compactos[i] for i in range(4)]  # Comprueba que [valores_originales[i] for i in (0, 5, 6, 7)] sea igual a [valores_compactos[i] for i in range(4)].
+    assert len(original.triplos) == 8  # Comprueba que el número de elementos de secuencia de triplos de original sea igual a 8.
+    assert len(compacto.triplos) == 4  # Comprueba que el número de elementos de secuencia de triplos de compacto sea igual a 4.
 
 
-@pytest.mark.parametrize("tamano", [32, 52, 128])
-def prueba_solicitud_constante_rechaza_tamano_incorrecto(tamano):
+@pytest.mark.parametrize("tamano", [32, 52, 128])  # Parametriza la prueba para ejecutar cada caso de 'tamano' con los valores declarados.
+def prueba_solicitud_constante_rechaza_tamano_incorrecto(tamano):  # Define el caso de prueba: solicitud constante rechaza tamano incorrecto.
     # El modelo admite enteros positivos, pero el intérprete verifica la semántica.
-    codigo = ResultadoIntermedio()
-    codigo.agregar("SOLICITUD", 50, tamano)
-    with pytest.raises(ValueError, match="tamaño de bloque"):
-        InterpreteTriplos().ejecutar(codigo)
+    codigo = ResultadoIntermedio()  # Guarda en codigo el resultado de ResultadoIntermedio().
+    codigo.agregar("SOLICITUD", 50, tamano)  # Inserta un triplo 'SOLICITUD' con los operandos 50, tamano en codigo.
+    with pytest.raises(ValueError, match="tamaño de bloque"):  # Entra en el contexto pytest.raises(ValueError, match='tamaño de bloque') para comprobar el comportamiento indicado.
+        InterpreteTriplos().ejecutar(codigo)  # Interpreta codigo para comprobar sus resultados.

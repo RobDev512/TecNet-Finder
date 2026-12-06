@@ -18,11 +18,11 @@ from Interfaz.ventanas.selector_niveles_registros import SelectorNivelesRegistro
 from Interfaz.ventanas.ventana_mantenimiento import VentanaMantenimiento  # Comprueba el diálogo completo del proyecto.
 
 
-def _aplicacion() -> QApplication:
+def _aplicacion() -> QApplication:  # Define la función auxiliar _aplicacion para preparar o comprobar el caso de prueba.
     return QApplication.instance() or QApplication([])  # Reutiliza Qt durante toda la sesión de pruebas.
 
 
-def prueba_mantenimiento_no_sustituye_delegado_del_selector(mantenimiento_prueba):
+def prueba_mantenimiento_no_sustituye_delegado_del_selector(mantenimiento_prueba):  # Define el caso de prueba: mantenimiento no sustituye delegado del selector.
     _aplicacion()  # Inicializa los controles de PySide6.
     ventana = mantenimiento_prueba  # Reutiliza la ventana administrada por el fixture.
     selector = ventana.selector_nivel  # Recupera el selector de Registros.
@@ -35,7 +35,7 @@ def prueba_mantenimiento_no_sustituye_delegado_del_selector(mantenimiento_prueba
     ventana.close()  # Oculta el diálogo; el fixture completa la destrucción nativa.
 
 
-def prueba_apertura_real_conserva_el_estilo_del_selector(mantenimiento_prueba):
+def prueba_apertura_real_conserva_el_estilo_del_selector(mantenimiento_prueba):  # Define el caso de prueba: apertura real conserva el estilo del selector.
     app = _aplicacion()  # Recupera la aplicación antes de mostrar la ventana.
     ventana = mantenimiento_prueba  # Reutiliza el diálogo real administrado por el fixture.
     selector = ventana.selector_nivel  # Conserva la referencia a su filtro.

@@ -36,8 +36,8 @@ from Interfaz.resultados.panel_diagnosticos import PanelDiagnosticos  # Proporci
 from Interfaz.resultados.panel_resultados import PanelResultados  # Proporciona las pestañas y tablas donde se presentan los resultados.
 from Interfaz.ventanas.barra_titulo import BarraTitulo  # Proporciona la barra personalizada utilizada por la ventana principal.
 from Interfaz.ventanas.ventana_mantenimiento import VentanaMantenimiento  # Proporciona acceso al Centro de estabilidad y mantenimiento.
-from Motor.compilacion.trabajo_ensamblado import TrabajoEnsamblado
-from Motor.compilacion.modelos import FalloEtapaPosterior
+from Motor.compilacion.trabajo_ensamblado import TrabajoEnsamblado  # Importa el trabajo que ejecuta NASM fuera del hilo principal de Qt.
+from Motor.compilacion.modelos import FalloEtapaPosterior  # Importa el modelo para comunicar errores técnicos del ensamblado diferido.
 from Motor.compilacion.flujo_compilacion import FlujoCompilacion  # Coordina las fases formales actualmente disponibles.
 
 
@@ -116,10 +116,10 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
         self._cargar_icono()  # Carga el recurso oficial de la aplicación.
         self._construir_interfaz()  # Construye todos los componentes visuales.
         self._configurar_atajos()  # Activa F11 y Escape para pantalla completa.
-        self._trabajo_ensamblado = None
-        self._consulta_ensamblado = QTimer(self)
-        self._consulta_ensamblado.setInterval(40)
-        self._consulta_ensamblado.timeout.connect(self._recoger_ensamblado)
+        self._trabajo_ensamblado = None  # Inicia sin ningún trabajo de ensamblado activo.
+        self._consulta_ensamblado = QTimer(self)  # Crea un temporizador hijo de la ventana para consultar resultados sin bloquear Qt.
+        self._consulta_ensamblado.setInterval(40)  # Configura la consulta periódica del trabajador cada 40 milisegundos.
+        self._consulta_ensamblado.timeout.connect(self._recoger_ensamblado)  # Conecta el temporizador con el método que recoge las salidas de NASM.
 
     def _ruta_recurso(self, nombre_archivo: str) -> Path:
         return ruta_marca(nombre_archivo)  # Recupera los recursos de identidad visual desde la carpeta Marca centralizada.
@@ -939,8 +939,8 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
             manejador.requestActivate()  # Solicita adicionalmente la activación desde la capa nativa.
 
     def _analizar_codigo(self) -> None:  # Ejecuta FlujoCompilacion sobre exactamente el contenido actual del editor.
-        if self._trabajo_ensamblado is not None:
-            return
+        if self._trabajo_ensamblado is not None:  # Comprueba si una compilación anterior aún tiene un ensamblado activo.
+            return  # Evita iniciar otra compilación mientras el ensamblador está ocupado.
         codigo_fuente = self.editor_codigo.toPlainText()  # Recupera el texto completo escrito por el usuario.
 
         if not codigo_fuente.strip():  # Comprueba que exista al menos una instrucción o fragmento.
@@ -960,42 +960,42 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
         self.editor_codigo.mostrar_diagnosticos(resultado.diagnosticos)  # Dibuja las ondas directamente sobre el código.
         self.panel_resultados.mostrar_resultado(resultado)  # Actualiza resumen, tablas y vistas de análisis.
         self._actualizar_estado(resultado)  # Actualiza finalmente la barra informativa superior.
-        self._programar_ensamblado(resultado)
+        self._programar_ensamblado(resultado)  # Solicita el ensamblado diferido cuando las fases previas ya entregaron sus resultados.
 
-    def _programar_ensamblado(self, resultado) -> None:
-        if not resultado.ensamblado_pendiente or not resultado.ensamblador:
-            return
-        try:
-            trabajo = TrabajoEnsamblado(self.flujo.ensamblador_objeto, resultado.ensamblador)
-        except Exception as error:
-            resultado.ensamblado_pendiente = False
-            resultado.fallo_etapa_posterior = FalloEtapaPosterior("ensamblado", str(error))
-            self.panel_resultados.visor_codigo_objeto.actualizar_ensamblado(resultado)
-            return
-        self._trabajo_ensamblado = (resultado, trabajo)
-        self.panel_resultados.boton_analizar.setEnabled(False)
-        self._consulta_ensamblado.start()
+    def _programar_ensamblado(self, resultado) -> None:  # Programa el trabajo externo únicamente cuando el resultado contiene ASM pendiente.
+        if not resultado.ensamblado_pendiente or not resultado.ensamblador:  # Comprueba que se marcó el ensamblado como diferido y existe una fuente NASM.
+            return  # Omite la creación del trabajador si no hay código pendiente de ensamblar.
+        try:  # Protege la creación e inicio del trabajador de Python.
+            trabajo = TrabajoEnsamblado(self.flujo.ensamblador_objeto, resultado.ensamblador)  # Inicia NASM con el servicio configurado por el flujo y el ensamblador generado.
+        except Exception as error:  # Captura errores imprevistos que impidan iniciar el trabajo.
+            resultado.ensamblado_pendiente = False  # Retira el indicador de ensamblado pendiente al no haberse podido iniciar.
+            resultado.fallo_etapa_posterior = FalloEtapaPosterior("ensamblado", str(error))  # Conserva el mensaje técnico como fallo de ensamblado del resultado actual.
+            self.panel_resultados.visor_codigo_objeto.actualizar_ensamblado(resultado)  # Actualiza el visor de objeto para que muestre el fallo sin perder el ASM.
+            return  # Finaliza la programación sin activar una consulta a un trabajador inexistente.
+        self._trabajo_ensamblado = (resultado, trabajo)  # Asocia el trabajador con el resultado exacto que originó su ejecución.
+        self.panel_resultados.boton_analizar.setEnabled(False)  # Deshabilita la acción de analizar para evitar ensamblados concurrentes.
+        self._consulta_ensamblado.start()  # Inicia el temporizador de consulta de resultados en el hilo gráfico.
 
-    def _recoger_ensamblado(self) -> None:
+    def _recoger_ensamblado(self) -> None:  # Recoge de forma no bloqueante la salida del trabajador y la aplica si sigue vigente.
         # El temporizador pertenece a la ventana; el trabajador no usa Qt.
-        if self._trabajo_ensamblado is None:
-            self._consulta_ensamblado.stop()
-            return
-        resultado, trabajo = self._trabajo_ensamblado
-        salida = trabajo.consultar()
-        if salida is None:
-            return
-        self._consulta_ensamblado.stop()
-        self._trabajo_ensamblado = None
-        self.panel_resultados.boton_analizar.setEnabled(True)
-        resultado.ensamblado_pendiente = False
+        if self._trabajo_ensamblado is None:  # Comprueba si existe un trabajo de ensamblado registrado.
+            self._consulta_ensamblado.stop()  # Detiene consultas innecesarias cuando ya no hay un trabajador asociado.
+            return  # Finaliza el evento de temporizador sin intentar consultar un trabajo inexistente.
+        resultado, trabajo = self._trabajo_ensamblado  # Recupera la compilación de origen y el trabajador que está procesándola.
+        salida = trabajo.consultar()  # Intenta obtener una salida de la cola sin esperar a que termine NASM.
+        if salida is None:  # Comprueba si todavía no está disponible el resultado de la ejecución externa.
+            return  # Permite que Qt siga procesando eventos y vuelva a consultar posteriormente.
+        self._consulta_ensamblado.stop()  # Detiene el temporizador porque el trabajador ya entregó una salida.
+        self._trabajo_ensamblado = None  # Elimina la referencia al trabajo que acaba de finalizar.
+        self.panel_resultados.boton_analizar.setEnabled(True)  # Habilita de nuevo el botón de análisis para aceptar una compilación posterior.
+        resultado.ensamblado_pendiente = False  # Actualiza el resultado para indicar que NASM dejó de estar pendiente.
         # Una edición, limpieza o cierre invalida la salida anterior.
-        if (self.cierre_autorizado or self.panel_resultados.resultado_actual is not resultado
-                or self.panel_resultados.codigo_fuente_resultado != self.editor_codigo.toPlainText()):
-            return
-        resultado.codigo_objeto = salida.objeto
-        resultado.fallo_etapa_posterior = salida.fallo
-        self.panel_resultados.visor_codigo_objeto.actualizar_ensamblado(resultado)
+        if (self.cierre_autorizado or self.panel_resultados.resultado_actual is not resultado  # Comprueba que el cierre no esté autorizado y que el resultado siga siendo el activo.
+                or self.panel_resultados.codigo_fuente_resultado != self.editor_codigo.toPlainText()):  # Comprueba además que el texto de origen coincide exactamente con el editor actual.
+            return  # Descarta una salida tardía que corresponde a una entrada modificada o una ventana en cierre.
+        resultado.codigo_objeto = salida.objeto  # Incorpora el objeto generado por el trabajador a la compilación todavía vigente.
+        resultado.fallo_etapa_posterior = salida.fallo  # Incorpora el fallo de ensamblado si el trabajador no obtuvo un objeto válido.
+        self.panel_resultados.visor_codigo_objeto.actualizar_ensamblado(resultado)  # Refresca exclusivamente la pestaña de objeto sin reconstruir las fases previas.
 
     def _actualizar_estado(self, resultado) -> None:  # Construye el resumen visible según errores, advertencias y subredes obtenidas.
         cantidad_errores = sum(1 for diagnostico in resultado.diagnosticos if diagnostico.severidad == "error")  # Cuenta exclusivamente diagnósticos bloqueantes.
@@ -1053,8 +1053,8 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
     def closeEvent(self, evento) -> None:  # Reproduce la animación final antes de permitir realmente el cierre.
         coordinador = getattr(self, "coordinador_actualizaciones", None)
         if self.cierre_autorizado:  # Comprueba si la animación ya terminó y esta es la segunda solicitud.
-            self._consulta_ensamblado.stop()
-            self._trabajo_ensamblado = None
+            self._consulta_ensamblado.stop()  # Detiene la consulta de NASM durante el cierre definitivo de la ventana.
+            self._trabajo_ensamblado = None  # Descarta la asociación con el resultado sin forzar la terminación del trabajador.
             evento.accept()  # Permite que Qt cierre definitivamente TecNet Finder.
             if coordinador is not None:
                 coordinador.confirmar_cierre()

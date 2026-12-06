@@ -20,15 +20,15 @@ from Interfaz.resultados.visor_triplos import SelectorInstruccionTriplos, VisorT
 from Motor.compilacion.flujo_compilacion import FlujoCompilacion  # Produce código intermedio a partir del DSL real.
 
 
-def _app() -> QApplication:
+def _app() -> QApplication:  # Define la función auxiliar _app para preparar o comprobar el caso de prueba.
     return QApplication.instance() or QApplication([])  # Reutiliza la única aplicación Qt de la sesión.
 
 
-def _resultado():
+def _resultado():  # Define la función auxiliar _resultado para preparar o comprobar el caso de prueba.
     return FlujoCompilacion().analizar("IP 192.168.1.0 MASK /24 HOSTS 10,50 NAME Oficina")  # Compila una red con solicitudes desordenadas.
 
 
-def prueba_formato_matematico_seguro():
+def prueba_formato_matematico_seguro():  # Define el caso de prueba: formato matematico seguro.
     html = comprobacion_html("log2((1)) -> log2(52) ≈ 5.7004 -> (2) ≈ 5.7004")  # Convierte el logaritmo en notación visual sin perder referencias.
     assert "log<sub>2</sub>((1))" in html  # Comprueba el subíndice sin depender de capturas.
     assert "→" in html  # Comprueba la flecha de sustitución.
@@ -37,7 +37,7 @@ def prueba_formato_matematico_seguro():
     assert "&lt;script&gt;" in comprobacion_html("<script>")  # Evita interpretar HTML que venga de la entrada.
 
 
-def prueba_visor_muestra_triplos_y_origen():
+def prueba_visor_muestra_triplos_y_origen():  # Define el caso de prueba: visor muestra triplos y origen.
     app = _app()  # Crea Qt antes de cualquier widget.
     visor = VisorTriplos()  # Construye la vista de tres columnas.
     visor.mostrar_resultado(_resultado())  # Muestra los triplos generados por el flujo principal.
@@ -50,7 +50,7 @@ def prueba_visor_muestra_triplos_y_origen():
     assert visor.boton_copiar.isEnabled()  # Activa la exportación textual cuando hay resultados.
 
 
-def prueba_visor_copia_triplos_y_limpia():
+def prueba_visor_copia_triplos_y_limpia():  # Define el caso de prueba: visor copia triplos y limpia.
     app = _app()  # Prepara el portapapeles de Qt.
     visor = VisorTriplos()  # Construye un visor independiente.
     visor.mostrar_resultado(_resultado())  # Llena las filas con resultados válidos.
@@ -63,7 +63,7 @@ def prueba_visor_copia_triplos_y_limpia():
     assert not visor.boton_copiar.isEnabled()  # Impide copiar resultados antiguos.
 
 
-def prueba_visor_respeta_bloques_invalidos():
+def prueba_visor_respeta_bloques_invalidos():  # Define el caso de prueba: visor respeta bloques invalidos.
     app = _app()  # Garantiza que Qt esté disponible.
     visor = VisorTriplos()  # Prepara una instancia para resultados inválidos.
     resultado = FlujoCompilacion().analizar("IP 192.168.1.0 MASK /31 HOSTS 1")  # Genera un bloque semánticamente rechazado.
@@ -72,7 +72,7 @@ def prueba_visor_respeta_bloques_invalidos():
     assert "bloques" in visor.etiqueta_estado.text().lower()  # Explica por qué no se generan triplos.
 
 
-def prueba_panel_conserva_pestana_y_limpieza():
+def prueba_panel_conserva_pestana_y_limpieza():  # Define el caso de prueba: panel conserva pestana y limpieza.
     app = _app()  # Inicializa Qt antes de construir PanelResultados.
     editor = QPlainTextEdit()  # Simula la entrada de código utilizada en el panel real.
     diagnosticos = QTabWidget()  # Prepara un panel mínimo para construir los controles.
@@ -86,15 +86,15 @@ def prueba_panel_conserva_pestana_y_limpieza():
     assert panel.visor_triplos.tabla.rowCount() == 0  # Impide presentar resultados que ya no corresponden al editor.
 
 
-def prueba_visor_traduce_ayudas_sin_perder_los_triplos():
+def prueba_visor_traduce_ayudas_sin_perder_los_triplos():  # Define el caso de prueba: visor traduce ayudas sin perder los triplos.
     app = _app()  # Reutiliza la sesión gráfica para comprobar el cambio de idioma.
     visor = VisorTriplos()  # Construye la misma vista que utiliza TecNet Finder.
     visor.mostrar_resultado(_resultado())  # Conserva las solicitudes VLSM reordenadas.
-    visor.establecer_textos(
-        encabezado="Verification", copiar="Copy table",
-        vacio="Compile a valid instruction.", sin_bloques="No valid blocks.",
-        no_disponible="Intermediate code unavailable.", contador="Triples: {cantidad}",
-        origen="Line {linea} · Block {bloque}", host="HOSTS position {posicion}",
+    visor.establecer_textos(  # Invoca visor.establecer_textos con encabezado='Verification', copiar='Copy table', vacio='Compile a valid instruction.', sin_bloques='No valid blocks.', no_disponible='Intermediate code unavailable.', contador='Triples:…
+        encabezado="Verification", copiar="Copy table",  # Configura los argumentos de esta llamada: encabezado="Verification", copiar="Copy table".
+        vacio="Compile a valid instruction.", sin_bloques="No valid blocks.",  # Configura los argumentos de esta llamada: vacio="Compile a valid instruction.", sin_bloques="No valid blocks.".
+        no_disponible="Intermediate code unavailable.", contador="Triples: {cantidad}",  # Configura los argumentos de esta llamada: no_disponible="Intermediate code unavailable.", contador="Triples: {cantidad}".
+        origen="Line {linea} · Block {bloque}", host="HOSTS position {posicion}",  # Configura los argumentos de esta llamada: origen="Line {linea} · Block {bloque}", host="HOSTS position {posicion}".
     )  # Actualiza los textos sin volver a compilar.
     assert visor.tabla.item(2, 2).toolTip() == "Line 1 · Block 1 · HOSTS position 2"  # Traduce la procedencia original.
     assert visor.contador.text() == "Triples: 15"  # Traduce el contador sin cambiar su valor.
@@ -104,7 +104,7 @@ def prueba_visor_traduce_ayudas_sin_perder_los_triplos():
     assert visor.tabla.item(2, 2).text().endswith("(1) = 52")  # No altera las comprobaciones ni las referencias.
 
 
-def prueba_panel_actualiza_visor_al_compilar():
+def prueba_panel_actualiza_visor_al_compilar():  # Define el caso de prueba: panel actualiza visor al compilar.
     app = _app()  # Inicializa Qt antes de crear el panel real.
     editor = QPlainTextEdit()  # Prepara una entrada mínima.
     diagnosticos = QTabWidget()  # Prepara el panel de diagnósticos usado por el coordinador gráfico.
@@ -116,7 +116,7 @@ def prueba_panel_actualiza_visor_al_compilar():
     assert not panel.visor_triplos.boton_copiar.isEnabled()  # No permite copiar una compilación desactualizada.
 
 
-def prueba_visor_copia_con_icono_oficial():
+def prueba_visor_copia_con_icono_oficial():  # Define el caso de prueba: visor copia con icono oficial.
     app = _app()  # Inicializa Qt para consultar el icono del botón de copiado.
     editor = QPlainTextEdit()  # Prepara un editor mínimo para el panel completo.
     diagnosticos = QTabWidget()  # Proporciona el contenedor de diagnósticos requerido.
@@ -128,11 +128,11 @@ def prueba_visor_copia_con_icono_oficial():
     assert not boton.icon().isNull()  # Confirma que se haya cargado el recurso real de copiado.
 
 
-def _codigo_dos_redes() -> str:
+def _codigo_dos_redes() -> str:  # Define la función auxiliar _codigo_dos_redes para preparar o comprobar el caso de prueba.
     return "IP 192.168.50.0 MASK /24 HOSTS 50 NAME Oficina\nIP 10.10.0.0 MASK /25 HOSTS 100 NAME Oficina2"  # Reproduce dos instrucciones independientes del mismo archivo fuente.
 
 
-def prueba_selector_separa_instrucciones_sin_renumerar():
+def prueba_selector_separa_instrucciones_sin_renumerar():  # Define el caso de prueba: selector separa instrucciones sin renumerar.
     app = _app()  # Prepara la sesión de Qt para mostrar dos redes en la misma compilación.
     codigo = _codigo_dos_redes()  # Conserva las dos líneas que se utilizarán como referencia visual.
     visor = VisorTriplos()  # Construye el visor real con sus controles de filtrado.
@@ -150,7 +150,7 @@ def prueba_selector_separa_instrucciones_sin_renumerar():
     assert visor.tabla.rowCount() == 18  # Restituye operaciones y separadores sin volver a compilar.
 
 
-def prueba_selector_copia_solo_los_triplos_visibles():
+def prueba_selector_copia_solo_los_triplos_visibles():  # Define el caso de prueba: selector copia solo los triplos visibles.
     app = _app()  # Habilita el portapapeles de Qt para comprobar la copia filtrada.
     codigo = _codigo_dos_redes()  # Utiliza dos instrucciones con índices separados.
     visor = VisorTriplos()  # Prepara la tabla de código intermedio.
@@ -163,7 +163,7 @@ def prueba_selector_copia_solo_los_triplos_visibles():
     assert len(copiado.splitlines()) == 9  # Cuenta encabezado y ocho triplos visibles.
 
 
-def prueba_selector_muestra_origen_de_fila_sin_filtrar():
+def prueba_selector_muestra_origen_de_fila_sin_filtrar():  # Define el caso de prueba: selector muestra origen de fila sin filtrar.
     app = _app()  # Inicializa Qt para comprobar la interacción con las filas.
     codigo = _codigo_dos_redes()  # Establece las dos expresiones de origen.
     visor = VisorTriplos()  # Crea la vista sin filtros aplicados.
@@ -177,18 +177,18 @@ def prueba_selector_muestra_origen_de_fila_sin_filtrar():
     assert visor.campo_fuente.text() == ""  # Elimina la expresión anterior del encabezado.
 
 
-def prueba_selector_traduce_sin_perder_la_seleccion():
+def prueba_selector_traduce_sin_perder_la_seleccion():  # Define el caso de prueba: selector traduce sin perder la seleccion.
     app = _app()  # Prepara el visor para comprobar cambios de idioma.
     codigo = _codigo_dos_redes()  # Genera datos de dos redes independientes.
     visor = VisorTriplos()  # Crea el mismo control utilizado por la aplicación.
     visor.mostrar_resultado(FlujoCompilacion().analizar(codigo), codigo)  # Carga la secuencia original.
     visor.selector_instruccion.setCurrentIndex(2)  # Selecciona una instrucción antes de traducir la interfaz.
-    visor.establecer_textos(
-        encabezado="Verification", copiar="Copy table", vacio="Compile a valid instruction.",
-        sin_bloques="No valid blocks.", no_disponible="Intermediate code unavailable.",
-        contador="Triples: {cantidad}", origen="Line {linea} · Block {bloque}",
-        host="HOSTS position {posicion}", todas="All instructions", linea="Line {linea}",
-        fuente="Select an instruction to view its source code.", contador_filtrado="Triples: {visibles} of {total}",
+    visor.establecer_textos(  # Invoca visor.establecer_textos con encabezado='Verification', copiar='Copy table', vacio='Compile a valid instruction.', sin_bloques='No valid blocks.', no_disponible='Intermediate code unavailable.', contador='Triples:…
+        encabezado="Verification", copiar="Copy table", vacio="Compile a valid instruction.",  # Configura los argumentos de esta llamada: encabezado="Verification", copiar="Copy table", vacio="Compile a valid instruction.".
+        sin_bloques="No valid blocks.", no_disponible="Intermediate code unavailable.",  # Configura los argumentos de esta llamada: sin_bloques="No valid blocks.", no_disponible="Intermediate code unavailable.".
+        contador="Triples: {cantidad}", origen="Line {linea} · Block {bloque}",  # Configura los argumentos de esta llamada: contador="Triples: {cantidad}", origen="Line {linea} · Block {bloque}".
+        host="HOSTS position {posicion}", todas="All instructions", linea="Line {linea}",  # Configura los argumentos de esta llamada: host="HOSTS position {posicion}", todas="All instructions", linea="Line {linea}".
+        fuente="Select an instruction to view its source code.", contador_filtrado="Triples: {visibles} of {total}",  # Configura los argumentos de esta llamada: fuente="Select an instruction to view its source code.", contador_filtrado="Triples: {visibles} of {total}".
     )  # Traduce los controles sin cambiar la secuencia de operaciones.
     assert visor.selector_instruccion.currentIndex() == 2  # Conserva la selección de la segunda instrucción.
     assert visor.selector_instruccion.itemText(0) == "All instructions"  # Traduce la vista general.
@@ -197,7 +197,7 @@ def prueba_selector_traduce_sin_perder_la_seleccion():
     assert visor.campo_fuente.text() == codigo.splitlines()[1]  # Conserva la expresión exacta en el campo superior.
 
 
-def prueba_selector_se_invalida_al_editar_codigo():
+def prueba_selector_se_invalida_al_editar_codigo():  # Define el caso de prueba: selector se invalida al editar codigo.
     app = _app()  # Habilita el entorno gráfico de pruebas del panel completo.
     codigo = _codigo_dos_redes()  # Identifica dos redes antes de cambiar el editor.
     editor = QPlainTextEdit()  # Representa el mismo componente de entrada de TecNet Finder.
@@ -213,7 +213,7 @@ def prueba_selector_se_invalida_al_editar_codigo():
     assert panel.visor_triplos.campo_fuente.text() == ""  # Borra la instrucción que dejó de estar vigente.
 
 
-def prueba_selector_conserva_linea_real_tras_un_bloque_invalido():
+def prueba_selector_conserva_linea_real_tras_un_bloque_invalido():  # Define el caso de prueba: selector conserva linea real tras un bloque invalido.
     app = _app()  # Prepara una entrada con recuperación semántica.
     codigo = "IP 192.168.1.0 MASK /31 HOSTS 1\nIP 10.10.0.0 MASK /25 HOSTS 100 NAME Oficina2"  # Incluye una línea rechazada antes de una válida.
     visor = VisorTriplos()  # Construye el visor de la secuencia aceptada.
@@ -225,7 +225,7 @@ def prueba_selector_conserva_linea_real_tras_un_bloque_invalido():
     assert visor.campo_fuente.text() == codigo.splitlines()[1]  # Obtiene la expresión de la línea correcta.
 
 
-def prueba_vista_general_muestra_separadores_por_red():
+def prueba_vista_general_muestra_separadores_por_red():  # Define el caso de prueba: vista general muestra separadores por red.
     app = _app()  # Reutiliza Qt para comprobar la tabla de dos instrucciones.
     codigo = _codigo_dos_redes()  # Utiliza nombres, IP y líneas diferentes.
     visor = VisorTriplos()  # Crea el visor que se utiliza en la aplicación.
@@ -246,7 +246,7 @@ def prueba_vista_general_muestra_separadores_por_red():
     assert visor.tabla.item(10, 0).text() == "(8)"  # No renumera la segunda red.
 
 
-def prueba_separadores_desaparecen_al_filtrar_y_regresan_en_todas():
+def prueba_separadores_desaparecen_al_filtrar_y_regresan_en_todas():  # Define el caso de prueba: separadores desaparecen al filtrar y regresan en todas.
     app = _app()  # Proporciona el entorno para cambiar la selección de red.
     codigo = _codigo_dos_redes()  # Genera grupos diferentes dentro de la misma compilación.
     visor = VisorTriplos()  # Mantiene la tabla interactiva real.
@@ -260,7 +260,7 @@ def prueba_separadores_desaparecen_al_filtrar_y_regresan_en_todas():
     assert visor.tabla.item(10, 0).text() == "(8)"  # Conserva la referencia original del segundo bloque.
 
 
-def prueba_copia_general_conserva_redes_y_triplos():
+def prueba_copia_general_conserva_redes_y_triplos():  # Define el caso de prueba: copia general conserva redes y triplos.
     app = _app()  # Permite consultar el contenido del portapapeles.
     codigo = _codigo_dos_redes()  # Prepara dos redes diferentes.
     visor = VisorTriplos()  # Utiliza el botón de copia del visor real.
@@ -274,18 +274,18 @@ def prueba_copia_general_conserva_redes_y_triplos():
     assert lineas[11].startswith("(8)\t")  # Mantiene los datos de la segunda red.
 
 
-def prueba_encabezados_cambian_de_idioma_sin_recalcular():
+def prueba_encabezados_cambian_de_idioma_sin_recalcular():  # Define el caso de prueba: encabezados cambian de idioma sin recalcular.
     app = _app()  # Permite probar el idioma sin reconstruir la ventana principal.
     codigo = _codigo_dos_redes()  # Conserva dos redes independientes.
     visor = VisorTriplos()  # Crea la vista con sus encabezados originales.
     visor.mostrar_resultado(FlujoCompilacion().analizar(codigo), codigo)  # Genera las dieciséis operaciones.
-    visor.establecer_textos(
-        encabezado="Verification", copiar="Copy table", vacio="Compile a valid instruction.",
-        sin_bloques="No valid blocks.", no_disponible="Intermediate code unavailable.",
-        contador="Triples: {cantidad}", origen="Line {linea} · Block {bloque}",
-        host="HOSTS position {posicion}", todas="All instructions", linea="Line {linea}",
-        fuente="Select an instruction to view its source code.", contador_filtrado="Triples: {visibles} of {total}",
-        grupo="Network: {nombre}    |    Base IP: {ip}    |    Line: {linea}",
+    visor.establecer_textos(  # Invoca visor.establecer_textos con encabezado='Verification', copiar='Copy table', vacio='Compile a valid instruction.', sin_bloques='No valid blocks.', no_disponible='Intermediate code unavailable.', contador='Triples:…
+        encabezado="Verification", copiar="Copy table", vacio="Compile a valid instruction.",  # Configura los argumentos de esta llamada: encabezado="Verification", copiar="Copy table", vacio="Compile a valid instruction.".
+        sin_bloques="No valid blocks.", no_disponible="Intermediate code unavailable.",  # Configura los argumentos de esta llamada: sin_bloques="No valid blocks.", no_disponible="Intermediate code unavailable.".
+        contador="Triples: {cantidad}", origen="Line {linea} · Block {bloque}",  # Configura los argumentos de esta llamada: contador="Triples: {cantidad}", origen="Line {linea} · Block {bloque}".
+        host="HOSTS position {posicion}", todas="All instructions", linea="Line {linea}",  # Configura los argumentos de esta llamada: host="HOSTS position {posicion}", todas="All instructions", linea="Line {linea}".
+        fuente="Select an instruction to view its source code.", contador_filtrado="Triples: {visibles} of {total}",  # Configura los argumentos de esta llamada: fuente="Select an instruction to view its source code.", contador_filtrado="Triples: {visibles} of {total}".
+        grupo="Network: {nombre}    |    Base IP: {ip}    |    Line: {linea}",  # Configura los argumentos de esta llamada: grupo="Network: {nombre} | Base IP: {ip} | Line: {linea}".
     )  # Traduce el encabezado sin cambiar las comprobaciones matemáticas.
     assert "Network: Oficina" in visor.tabla.item(0, 0).text()  # Traduce el primer separador.
     assert "Base IP: 10.10.0.0" in visor.tabla.item(9, 0).text()  # Traduce los datos de la segunda red.
@@ -293,7 +293,7 @@ def prueba_encabezados_cambian_de_idioma_sin_recalcular():
     assert visor.contador.text() == "Triples: 16"  # Traduce el conteo sin contabilizar títulos.
 
 
-def prueba_marco_y_campos_redondeados_sin_afectar_tabla():
+def prueba_marco_y_campos_redondeados_sin_afectar_tabla():  # Define el caso de prueba: marco y campos redondeados sin afectar tabla.
     app = _app()  # Inicializa Qt para consultar los estilos reales del visor.
     visor = VisorTriplos()  # Crea sus tres controles visuales y el marco exterior.
     assert visor.marco_tabla.objectName() == "MarcoTablaTriplos"  # Usa un contenedor independiente para redondear la tabla.
@@ -305,7 +305,7 @@ def prueba_marco_y_campos_redondeados_sin_afectar_tabla():
     assert visor.tabla.columnCount() == 3  # El redondeado no modifica la estructura del triplo.
 
 
-def prueba_linea_invalida_no_agrega_encabezado_falso():
+def prueba_linea_invalida_no_agrega_encabezado_falso():  # Define el caso de prueba: linea invalida no agrega encabezado falso.
     app = _app()  # Inicializa Qt para probar recuperación semántica.
     codigo = "IP 192.168.1.0 MASK /31 HOSTS 1\nIP 10.10.0.0 MASK /25 HOSTS 100 NAME Oficina2"  # Una instrucción inválida y otra aceptada.
     visor = VisorTriplos()  # Visualiza el resultado del compilador sin reinterpretarlo.
@@ -317,7 +317,7 @@ def prueba_linea_invalida_no_agrega_encabezado_falso():
     assert visor.contador.text() == "Triplos: 8"  # Omite la instrucción inválida del contador.
 
 
-def prueba_selector_utiliza_marco_exacto_de_mantenimiento():
+def prueba_selector_utiliza_marco_exacto_de_mantenimiento():  # Define el caso de prueba: selector utiliza marco exacto de mantenimiento.
     app = _app()  # Prepara Qt para inspeccionar el marco del filtro.
     visor = VisorTriplos()  # Recupera el selector real de triplos.
     assert visor.selector_instruccion.parent() is visor.marco_selector  # El combo debe ir dentro del marco, no superpuesto.
@@ -330,7 +330,7 @@ def prueba_selector_utiliza_marco_exacto_de_mantenimiento():
     assert 'QAbstractItemView' in estilo  # El menú desplegable mantiene la selección y el contraste del tema.
 
 
-def prueba_tabla_recorta_realmente_sus_cuatro_esquinas():
+def prueba_tabla_recorta_realmente_sus_cuatro_esquinas():  # Define el caso de prueba: tabla recorta realmente sus cuatro esquinas.
     app = _app()  # Prepara el widget real de tres columnas.
     visor = VisorTriplos()  # Construye una tabla dentro del marco redondeado.
     visor.resize(900, 600)  # Proporciona una geometría estable para la tabla interior.
@@ -351,7 +351,7 @@ def prueba_tabla_recorta_realmente_sus_cuatro_esquinas():
     visor.close()  # Evita dejar visible el widget de prueba al finalizar.
 
 
-def prueba_selector_presenta_flecha_visible_y_vista_propia():
+def prueba_selector_presenta_flecha_visible_y_vista_propia():  # Define el caso de prueba: selector presenta flecha visible y vista propia.
     app = _app()  # Inicializa Qt para revisar los controles dibujados en el visor.
     visor = VisorTriplos()  # Crea el selector y el marco sin depender del panel principal.
     assert isinstance(visor.selector_instruccion, SelectorInstruccionTriplos)  # El control dibuja su propia flecha en todos los temas.
@@ -361,7 +361,7 @@ def prueba_selector_presenta_flecha_visible_y_vista_propia():
     assert "padding: 7px 30px 7px 9px" in visor.marco_selector.styleSheet()  # El texto no debe superponerse con la flecha.
 
 
-def prueba_menu_de_triplos_reproduce_resaltado_redondeado():
+def prueba_menu_de_triplos_reproduce_resaltado_redondeado():  # Define el caso de prueba: menu de triplos reproduce resaltado redondeado.
     app = _app()  # Prepara la paleta real del tema seleccionado.
     visor = VisorTriplos()  # Recupera el desplegable sin abrir ventanas adicionales.
     estilo = visor.selector_instruccion.vista_opciones.styleSheet()  # Examina las reglas aplicadas a la lista real del menú.
@@ -372,7 +372,7 @@ def prueba_menu_de_triplos_reproduce_resaltado_redondeado():
     assert visor.selector_instruccion.vista_opciones.window().objectName() == "MarcoOpcionesTriplo"  # Se aplica el borde al popup real.
 
 
-def prueba_menu_abre_debajo_del_selector():
+def prueba_menu_abre_debajo_del_selector():  # Define el caso de prueba: menu abre debajo del selector.
     app = _app()  # Prepara el entorno gráfico para abrir el menú real.
     visor = VisorTriplos()  # Construye el selector integrado en su contenedor.
     visor.resize(850, 520)  # Deja espacio suficiente para el listado desplegable.
@@ -391,7 +391,7 @@ def prueba_menu_abre_debajo_del_selector():
     visor.close()  # Libera la ventana usada para verificar el posicionamiento.
 
 
-def prueba_seleccion_y_hover_tienen_azules_distintos():
+def prueba_seleccion_y_hover_tienen_azules_distintos():  # Define el caso de prueba: seleccion y hover tienen azules distintos.
     app = _app()  # Inicializa el tema del selector.
     visor = VisorTriplos()  # Recupera la lista y su delegado visual.
     visor.mostrar_resultado(FlujoCompilacion().analizar(_codigo_dos_redes()), _codigo_dos_redes())  # Crea varias opciones para comparar.

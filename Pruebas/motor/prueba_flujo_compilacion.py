@@ -55,10 +55,10 @@ def prueba_flujo_reune_diagnosticos_lexicos():  # Comprueba que los errores prod
 
 def prueba_flujo_recupera_instruccion_posterior():  # Comprueba que un error sintáctico en una línea no impida procesar una instrucción válida posterior.
     flujo = FlujoCompilacion()  # Prepara una instancia nueva del coordinador.
-    codigo_fuente = (
+    codigo_fuente = (  # Establece codigo_fuente con 'IP 192.168.1. MASK /24 HOSTS 50\nIP 10.0.0.0 MASK /24 HOSTS 20 NAME Correcta' para preparar o registrar el estado de prueba.
         "IP 192.168.1. MASK /24 HOSTS 50\n"  # Utiliza una primera dirección incompleta que deberá producir SIN-001.
         "IP 10.0.0.0 MASK /24 HOSTS 20 NAME Correcta"  # Agrega un segundo bloque que debe sobrevivir mediante la recuperación del parser.
-    )
+    )  # Cierra la expresión iniciada en la línea 58.
     resultado = flujo.analizar(codigo_fuente)  # Ejecuta toda la entrada para comprobar tanto el error como la recuperación.
     codigos = [diagnostico.codigo for diagnostico in resultado.diagnosticos]  # Recupera los códigos generados durante el procesamiento.
     assert "SIN-001" in codigos  # Confirma que la primera instrucción produzca el diagnóstico sintáctico esperado.
@@ -70,10 +70,10 @@ def prueba_flujo_recupera_instruccion_posterior():  # Comprueba que un error sin
 
 def prueba_flujo_procesa_multiples_bloques():  # Comprueba que varias instrucciones válidas independientes puedan procesarse dentro de una sola compilación.
     flujo = FlujoCompilacion()  # Crea el flujo utilizado por el conjunto de redes.
-    codigo_fuente = (
+    codigo_fuente = (  # Establece codigo_fuente con 'IP 192.168.10.0 MASK /24 HOSTS 50 NAME Oficina\nIP 10.0.0.0 MASK /24 HOSTS 20 NAME Laboratorio' para preparar o registrar el estado de prueba.
         "IP 192.168.10.0 MASK /24 HOSTS 50 NAME Oficina\n"  # Declara una primera red válida con una sola solicitud.
         "IP 10.0.0.0 MASK /24 HOSTS 20 NAME Laboratorio"  # Declara una segunda red válida e independiente de la anterior.
-    )
+    )  # Cierra la expresión iniciada en la línea 73.
     resultado = flujo.analizar(codigo_fuente)  # Ejecuta conjuntamente ambas instrucciones.
     assert len(resultado.bloques_validos) == 2  # Confirma que las dos redes superen todas las fases disponibles.
     assert len(resultado.subredes_vlsm) == 2  # Comprueba que cada solicitud produzca exactamente una subred.
@@ -96,10 +96,10 @@ def prueba_flujo_semantico_controla_solicitud_extrema_antes_de_vlsm():  # Compru
 
 def prueba_flujo_continua_despues_de_error_de_capacidad():  # Comprueba que un bloque semánticamente imposible no impida procesar otra red posterior válida.
     flujo = FlujoCompilacion()  # Prepara el coordinador utilizado por la prueba.
-    codigo_fuente = (
+    codigo_fuente = (  # Establece codigo_fuente con 'IP 192.168.1.0 MASK /24 HOSTS 4294967296 NAME Gigante\nIP 10.0.0.0 MASK /24 HOSTS 20 NAME Correcta' para preparar o registrar el estado de prueba.
         "IP 192.168.1.0 MASK /24 HOSTS 4294967296 NAME Gigante\n"  # Utiliza un primer bloque que debe producir SEM-005 y SEM-004.
         "IP 10.0.0.0 MASK /24 HOSTS 20 NAME Correcta"  # Agrega un segundo bloque completamente válido que debe llegar hasta VLSM.
-    )
+    )  # Cierra la expresión iniciada en la línea 99.
     resultado = flujo.analizar(codigo_fuente)  # Ejecuta conjuntamente ambas instrucciones para comprobar procesamiento parcial.
     codigos = [diagnostico.codigo for diagnostico in resultado.diagnosticos]  # Recupera todos los diagnósticos producidos durante el flujo.
     assert "SEM-005" in codigos  # Confirma el exceso de la solicitud individual del primer bloque.
@@ -127,10 +127,10 @@ def prueba_flujo_sem001_impide_que_mascara_invalida_llegue_a_vlsm():  # Comprueb
 
 def prueba_flujo_sem001_permite_procesamiento_parcial():  # Comprueba que SEM-001 no impida procesar otra red válida incluida posteriormente.
     flujo = FlujoCompilacion()  # Crea un coordinador independiente.
-    codigo_fuente = (
+    codigo_fuente = (  # Establece codigo_fuente con 'IP 192.168.1.0 MASK /31 HOSTS 1 NAME Invalida\nIP 10.0.0.0 MASK /24 HOSTS 20 NAME Correcta' para preparar o registrar el estado de prueba.
         "IP 192.168.1.0 MASK /31 HOSTS 1 NAME Invalida\n"  # Declara una primera red cuya máscara será rechazada.
         "IP 10.0.0.0 MASK /24 HOSTS 20 NAME Correcta"  # Declara otra red completamente válida e independiente.
-    )
+    )  # Cierra la expresión iniciada en la línea 130.
     resultado = flujo.analizar(codigo_fuente)  # Ejecuta ambas instrucciones mediante las fases actuales.
     codigos = [diagnostico.codigo for diagnostico in resultado.diagnosticos]  # Recupera errores y advertencias generados.
     assert "SEM-001" in codigos  # Confirma el rechazo semántico de la primera red.
@@ -155,10 +155,10 @@ def prueba_flujo_sem002_impide_que_ip_host_llegue_a_vlsm():  # Comprueba que una
 
 def prueba_flujo_sem003_permite_procesamiento_parcial():  # Comprueba que una cantidad cero no impida procesar otro bloque válido posterior.
     flujo = FlujoCompilacion()  # Crea una nueva instancia del flujo principal.
-    codigo_fuente = (
+    codigo_fuente = (  # Establece codigo_fuente con 'IP 192.168.1.0 MASK /24 HOSTS 0 NAME Invalida\nIP 10.0.0.0 MASK /24 HOSTS 20 NAME Correcta' para preparar o registrar el estado de prueba.
         "IP 192.168.1.0 MASK /24 HOSTS 0 NAME Invalida\n"  # Declara una red cuya cantidad no posee significado válido.
         "IP 10.0.0.0 MASK /24 HOSTS 20 NAME Correcta"  # Agrega una segunda instrucción que debe continuar normalmente.
-    )
+    )  # Cierra la expresión iniciada en la línea 158.
     resultado = flujo.analizar(codigo_fuente)  # Ejecuta ambas redes para comprobar la recuperación semántica.
     codigos = [diagnostico.codigo for diagnostico in resultado.diagnosticos]  # Recupera los diagnósticos generados durante todas las etapas.
     assert "SEM-003" in codigos  # Confirma que el cero sea detectado por la regla correspondiente.

@@ -37,8 +37,8 @@ from PySide6.QtWidgets import QApplication, QAbstractItemView, QFileDialog, QFra
 
 from Interfaz.apariencia.recursos_tema import ruta_icono_comun, ruta_icono_oscuro  # Proporciona recursos iniciales y semánticos mediante la estructura centralizada.
 from Interfaz.resultados.visor_arbol_sintactico import VisorArbolSintactico  # Muestra textual y gráficamente los árboles sintácticos.
-from Interfaz.resultados.visor_optimizacion import VisorOptimizacion
-from Interfaz.resultados.visor_codigo_objeto import VisorCodigoObjeto
+from Interfaz.resultados.visor_optimizacion import VisorOptimizacion  # Importa el visor que presenta los triplos optimizados y sus transformaciones.
+from Interfaz.resultados.visor_codigo_objeto import VisorCodigoObjeto  # Importa el visor encargado de presentar y exportar el archivo objeto COFF.
 from Interfaz.resultados.visor_triplos import VisorTriplos  # Presenta código intermedio, referencias y comprobaciones VLSM.
 from Motor.exportacion.exportador_resultados import exportar_reporte_txt, exportar_vlsm_excel  # Guarda resultados en archivos externos.
 from Motor.compilacion.modelos import ResultadoCompilacion, Token  # Define los modelos utilizados para mostrar el análisis.
@@ -595,7 +595,7 @@ class PanelResultados(QTabWidget):  # Organiza el área central de resultados de
         pestanas.addTab(self.texto_derivacion, "Derivación")  # Agrega la derivación.
         pestanas.addTab(self.visor_arbol, "Árboles")  # Agrega los árboles.
 
-    def _construir_fases_posteriores(self) -> None:
+    def _construir_fases_posteriores(self) -> None:  # Construye el contenedor que reúne las tres etapas posteriores del compilador.
         self.tab_fases_posteriores = QWidget()  # Crea el contenedor de las etapas futuras.
         diseno = QVBoxLayout(self.tab_fases_posteriores)  # Organiza las futuras fases.
         diseno.setContentsMargins(6, 6, 6, 6)  # Mantiene el mismo margen que las demás secciones.
@@ -605,15 +605,15 @@ class PanelResultados(QTabWidget):  # Organiza el área central de resultados de
 
         self.visor_triplos = VisorTriplos()  # Utiliza la pestaña existente para mostrar la fase implementada.
         self._aplicar_icono(self.visor_triplos.boton_copiar, "Copiar.png")  # Reutiliza el icono oficial y permite actualizarlo al cambiar el tema.
-        self.visor_optimizacion = VisorOptimizacion()
-        self.visor_codigo_objeto = VisorCodigoObjeto()
-        self._aplicar_icono(self.visor_optimizacion.boton_copiar, "Copiar.png")
-        self._aplicar_icono(self.visor_codigo_objeto.boton_copiar, "Copiar.png")
-        self._aplicar_icono(self.visor_codigo_objeto.boton_guardar, "Guardar.png")
+        self.visor_optimizacion = VisorOptimizacion()  # Construye el visor de optimización que ocupará la segunda pestaña posterior.
+        self.visor_codigo_objeto = VisorCodigoObjeto()  # Construye el visor de código objeto y sus controles de representación.
+        self._aplicar_icono(self.visor_optimizacion.boton_copiar, "Copiar.png")  # Asigna al botón de copia de optimización el icono compartido por la aplicación.
+        self._aplicar_icono(self.visor_codigo_objeto.boton_copiar, "Copiar.png")  # Asigna al botón de copia de código objeto el mismo icono oficial.
+        self._aplicar_icono(self.visor_codigo_objeto.boton_guardar, "Guardar.png")  # Asigna al botón de guardado el icono que identifica la exportación del objeto.
 
-        pestanas.addTab(self.visor_triplos, "Código intermedio")
-        pestanas.addTab(self.visor_optimizacion, "Optimización")
-        pestanas.addTab(self.visor_codigo_objeto, "Código objeto")
+        pestanas.addTab(self.visor_triplos, "Código intermedio")  # Añade la representación intermedia original como primera pestaña.
+        pestanas.addTab(self.visor_optimizacion, "Optimización")  # Añade el visor de triplos optimizados a las fases posteriores.
+        pestanas.addTab(self.visor_codigo_objeto, "Código objeto")  # Añade el visor de ensamblador y objeto exportable como tercera pestaña.
 
     def _crear_salida_textual(self) -> QPlainTextEdit:
         salida = QPlainTextEdit()  # Crea un visor adecuado para información técnica extensa.
@@ -676,8 +676,8 @@ class PanelResultados(QTabWidget):  # Organiza el área central de resultados de
         self._mostrar_vlsm(resultado)  # Actualiza las subredes VLSM.
         self._mostrar_tokens(resultado)  # Actualiza los tokens.
         self._mostrar_reservadas(resultado)  # Actualiza el conteo de palabras reservadas.
-        self.visor_optimizacion.mostrar_resultado(resultado, self.codigo_fuente_resultado)
-        self.visor_codigo_objeto.mostrar_resultado(resultado, self.codigo_fuente_resultado)
+        self.visor_optimizacion.mostrar_resultado(resultado, self.codigo_fuente_resultado)  # Entrega el resultado de optimización y su fuente para mantener la trazabilidad.
+        self.visor_codigo_objeto.mostrar_resultado(resultado, self.codigo_fuente_resultado)  # Entrega el resultado de generación de objeto y su fuente para construir el selector.
         self.visor_triplos.mostrar_resultado(resultado, self.codigo_fuente_resultado)  # Presenta triplos y relaciona cada bloque con la línea original del editor.
         self._mostrar_advertencias_compactas(resultado)  # Actualiza u oculta la sección inferior según la preferencia actual.
 
@@ -1175,8 +1175,8 @@ class PanelResultados(QTabWidget):  # Organiza el área central de resultados de
 
         self.resultado_actual = None  # Descarta la compilación que dejó de corresponder con la entrada.
         self.codigo_fuente_resultado = ""  # Descarta también su copia del código fuente.
-        self.visor_optimizacion.limpiar()
-        self.visor_codigo_objeto.limpiar()
+        self.visor_optimizacion.limpiar()  # Invalida los triplos optimizados que pertenecían a la compilación anterior.
+        self.visor_codigo_objeto.limpiar()  # Invalida el código objeto anterior para evitar copiar o guardar resultados obsoletos.
         self.visor_triplos.limpiar()  # Evita mostrar triplos antiguos después de modificar la entrada.
         self.boton_exportar_excel.setEnabled(False)  # Impide exportar resultados obsoletos.
         self.boton_exportar_reporte.setEnabled(False)  # Impide generar reportes obsoletos.
@@ -1202,8 +1202,8 @@ class PanelResultados(QTabWidget):  # Organiza el área central de resultados de
     def limpiar(self) -> None:
         self.resultado_actual = None  # Descarta la compilación anterior.
         self.codigo_fuente_resultado = ""  # Descarta el código relacionado con esa compilación.
-        self.visor_optimizacion.limpiar()
-        self.visor_codigo_objeto.limpiar()
+        self.visor_optimizacion.limpiar()  # Limpia el visor de optimización junto con las demás representaciones de resultados.
+        self.visor_codigo_objeto.limpiar()  # Limpia el visor de código objeto y deshabilita el guardado de la salida anterior.
         self.visor_triplos.limpiar()  # Limpia el código intermedio junto al resto de la interfaz.
         self.boton_exportar_excel.setEnabled(False)  # Desactiva la exportación VLSM.
         self.boton_exportar_reporte.setEnabled(False)  # Desactiva el reporte textual.

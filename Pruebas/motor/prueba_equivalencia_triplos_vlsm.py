@@ -40,7 +40,7 @@ def comprobar_equivalencia(bloques: list[BloqueRed]) -> None:  # Compara el int�
             assert str(IPv4Address(int(subred.broadcast_address) - 1)) == referencia.ultima_ip_utilizable  # Comprueba la coincidencia entre el intérprete y la calculadora VLSM.
             assert triplo.origen.indice_host == indice_host  # Verifica que se conserve la posición original de la solicitud HOSTS.
 
-@pytest.mark.parametrize("ip, mascara, hosts", [("192.168.1.0", "/24", [10, 50, 20]), ("10.0.0.0", "/24", [20, 50, 20]), ("172.16.0.0", "/16", [1000, 500, 200, 30, 2, 1]), ("192.168.0.0", "/30", [1]), ("192.168.7.0", "/24", [126, 62, 30, 14, 6, 2, 1]), ("10.10.0.0", "/16", [2046, 1022, 510])])
+@pytest.mark.parametrize("ip, mascara, hosts", [("192.168.1.0", "/24", [10, 50, 20]), ("10.0.0.0", "/24", [20, 50, 20]), ("172.16.0.0", "/16", [1000, 500, 200, 30, 2, 1]), ("192.168.0.0", "/30", [1]), ("192.168.7.0", "/24", [126, 62, 30, 14, 6, 2, 1]), ("10.10.0.0", "/16", [2046, 1022, 510])])  # Parametriza la prueba para ejecutar cada caso de 'ip, mascara, hosts' con los valores declarados.
 def prueba_equivalencia_por_red(ip, mascara, hosts):  # Compara una red y sus solicitudes con los resultados de VLSM clásico.
     comprobar_equivalencia([BloqueRed(ip, mascara, hosts, "Prueba", 1)])  # Ejecuta la comparación completa contra la calculadora original.
 

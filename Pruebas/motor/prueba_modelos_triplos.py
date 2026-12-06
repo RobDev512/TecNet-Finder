@@ -114,19 +114,19 @@ def prueba_operadores_vlsm_invalidos():  # Comprueba operadores vlsm invalidos m
             Triplo(0, operador, argumento1, argumento2)  # Ejecuta la operación necesaria para la prueba o el procesamiento.
 
 
-def prueba_solicitud_con_tamano_constante():
+def prueba_solicitud_con_tamano_constante():  # Define el caso de prueba: solicitud con tamano constante.
     # Conserva el origen de la solicitud al representar el tamaño como literal.
-    origen = OrigenTriplo(1, 0, 0)
-    codigo = ResultadoIntermedio()
-    triplo = codigo.agregar("SOLICITUD", 50, 64, origen=origen)
-    assert triplo.indice == 0
-    assert triplo.argumento1 == 50
-    assert triplo.argumento2 == 64
-    assert triplo.origen == origen
-    assert str(triplo) == "(0): (SOLICITUD, 50, 64)"
+    origen = OrigenTriplo(1, 0, 0)  # Guarda en origen el resultado de OrigenTriplo(1, 0, 0).
+    codigo = ResultadoIntermedio()  # Guarda en codigo el resultado de ResultadoIntermedio().
+    triplo = codigo.agregar("SOLICITUD", 50, 64, origen=origen)  # Guarda en triplo el resultado de codigo.agregar('SOLICITUD', 50, 64, origen=origen).
+    assert triplo.indice == 0  # Comprueba que índice del triplo de triplo sea igual a 0.
+    assert triplo.argumento1 == 50  # Comprueba que primer operando de triplo sea igual a 50.
+    assert triplo.argumento2 == 64  # Comprueba que segundo operando de triplo sea igual a 64.
+    assert triplo.origen == origen  # Comprueba que procedencia de triplo sea igual a origen.
+    assert str(triplo) == "(0): (SOLICITUD, 50, 64)"  # Comprueba que str(triplo) sea igual a '(0): (SOLICITUD, 50, 64)'.
 
 
-@pytest.mark.parametrize("tamano", [0, -64, "64", True, 64.5, None])
-def prueba_solicitud_rechaza_constantes_invalidas(tamano):
-    with pytest.raises(ValueError):
-        Triplo(0, "SOLICITUD", 50, tamano)
+@pytest.mark.parametrize("tamano", [0, -64, "64", True, 64.5, None])  # Parametriza la prueba para ejecutar cada caso de 'tamano' con los valores declarados.
+def prueba_solicitud_rechaza_constantes_invalidas(tamano):  # Define el caso de prueba: solicitud rechaza constantes invalidas.
+    with pytest.raises(ValueError):  # Entra en el contexto pytest.raises(ValueError) para comprobar el comportamiento indicado.
+        Triplo(0, "SOLICITUD", 50, tamano)  # Invoca Triplo con 0, 'SOLICITUD', 50, tamano.

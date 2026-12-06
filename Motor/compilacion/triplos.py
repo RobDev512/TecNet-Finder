@@ -13,7 +13,7 @@ from dataclasses import dataclass  # Permite declarar referencias y operaciones 
 OPERADORES_BINARIOS = frozenset({"+", "^", "INICIAR_RED", "SOLICITUD", "ASIGNAR_VLSM"})  # Declara las operaciones que requieren exactamente dos argumentos.
 OPERADORES_UNARIOS = frozenset({"LOG2", "CEIL", "SIGUIENTE_CURSOR"})  # Declara las operaciones que requieren solamente un argumento.
 
-@dataclass(frozen=True)
+@dataclass(frozen=True)  # Define una referencia inmutable para que su índice no cambie al optimizar.
 class ReferenciaTriplo:  # Representa una referencia numérica al resultado de otro triplo.
     indice: int  # Identifica el número del triplo al que apunta la referencia.
 
@@ -24,7 +24,7 @@ class ReferenciaTriplo:  # Representa una referencia numérica al resultado de o
     def __str__(self):  # Muestra la referencia u operación con el formato empleado en clase.
         return f'({self.indice})'  # Representa la referencia con paréntesis, por ejemplo (3).
 
-@dataclass(frozen=True)
+@dataclass(frozen=True)  # Define un origen inmutable que conserva la relación con el código fuente.
 class OrigenTriplo:  # Conserva la línea, el bloque y la posición original de HOSTS.
     linea_origen: int  # Señala la línea del DSL que originó esta instrucción.
     indice_bloque: int  # Identifica el bloque dentro de los aceptados por el semántico.
@@ -41,7 +41,7 @@ class OrigenTriplo:  # Conserva la línea, el bloque y la posición original de 
             if type(self.indice_host) is not int or self.indice_host < 0:  # Impide valores de tipo incorrecto en esta operación.
                 raise ValueError("El índice del host debe ser un entero no negativo.")  # Detiene el procesamiento cuando se incumple la condición requerida.
 
-@dataclass(frozen=True)
+@dataclass(frozen=True)  # Define una instrucción inmutable para proteger la representación intermedia.
 class Triplo:  # Guarda una operación de código intermedio con sus argumentos y origen.
     indice: int  # Numera la instrucción dentro del código intermedio.
     operador: str  # Indica qué operación representa este triplo.
@@ -111,9 +111,9 @@ class Triplo:  # Guarda una operación de código intermedio con sus argumentos 
             
             # El optimizador puede sustituir la referencia por un tamaño calculado.
             # El intérprete sigue comprobando que el tamaño corresponda a los hosts.
-            if not (isinstance(self.argumento2, ReferenciaTriplo) or
-                    (type(self.argumento2) is int and self.argumento2 > 0)):
-                raise ValueError("SOLICITUD necesita una referencia o un tamaño entero positivo.")
+            if not (isinstance(self.argumento2, ReferenciaTriplo) or  # Comprueba si el tamaño solicitado se expresa mediante una referencia previa.
+                    (type(self.argumento2) is int and self.argumento2 > 0)):  # Admite alternativamente un tamaño de bloque constante entero y estrictamente positivo.
+                raise ValueError("SOLICITUD necesita una referencia o un tamaño entero positivo.")  # Rechaza los tamaños que no cumplen ninguna de las representaciones admitidas.
         
         elif self.operador == "ASIGNAR_VLSM":  # Comprueba que la asignación reciba dos referencias a resultados anteriores.
             if not (isinstance(self.argumento1, ReferenciaTriplo) and isinstance(self.argumento2, ReferenciaTriplo)):  # Impide valores de tipo incorrecto en esta operación.
@@ -132,7 +132,7 @@ class ResultadoIntermedio:  # Administra los triplos y garantiza una numeración
     def __init__(self):  # Prepara una colección vacía de triplos para la compilación actual.
         self._triplos: list[Triplo] = []  # Crea la lista interna que conservará los triplos numerados.
 
-    @property
+    @property  # Expone la colección de triplos mediante una propiedad de solo lectura.
     def triplos(self) -> tuple[Triplo, ...]:  # Proporciona una vista de los triplos sin exponer la lista interna.
         return tuple(self._triplos)  # Expone una copia inmutable sin permitir alterar la lista interna.
 

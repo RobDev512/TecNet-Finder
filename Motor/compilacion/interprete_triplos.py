@@ -13,23 +13,23 @@ from ipaddress import IPv4Address, IPv4Network  # Permite representar redes IPv4
 from math import ceil, isfinite, log2  # Aporta cálculos matemáticos para potencias, logaritmos y redondeos.
 from Motor.compilacion.triplos import ReferenciaTriplo, ResultadoIntermedio  # Reutiliza la estructura de compilación compartida con las demás fases.
 
-@dataclass(frozen=True)
+@dataclass(frozen=True)  # Define un cursor de red inmutable que podrá sustituirse por un cursor nuevo.
 class CursorRed:  # Conserva la red base y la próxima dirección disponible.
     red_base: IPv4Network  # Conserva la información que se consulta en las verificaciones posteriores.
     direccion_actual: int  # Conserva la información que se consulta en las verificaciones posteriores.
 
-@dataclass(frozen=True)
+@dataclass(frozen=True)  # Define una solicitud VLSM inmutable con los hosts y el tamaño de bloque.
 class SolicitudVLSM:  # Relaciona los hosts pedidos con el tamaño del bloque.
     hosts: int  # Recupera la cantidad de equipos solicitada en el código fuente.
     tamano_bloque: int  # Conserva la información que se consulta en las verificaciones posteriores.
 
-@dataclass(frozen=True)
+@dataclass(frozen=True)  # Define una asignación inmutable con la subred y el cursor resultante.
 class AsignacionVLSM:  # Guarda la subred asignada y el cursor que resulta de ella.
     subred: IPv4Network  # Construye la subred resultante con su prefijo específico.
     hosts: int  # Recupera la cantidad de equipos solicitada en el código fuente.
     cursor_siguiente: CursorRed  # Conserva la información que se consulta en las verificaciones posteriores.
 
-@dataclass
+@dataclass  # Define la estructura que almacena valores y comprobaciones de la ejecución.
 class ResultadoEjecucion:  # Reúne los valores y las comprobaciones de la ejecución.
     valores: dict[int, object] = field(default_factory=dict)  # Conserva la información que se consulta en las verificaciones posteriores.
     comprobaciones: dict[int, str] = field(default_factory=dict)  # Conserva la información que se consulta en las verificaciones posteriores.
@@ -149,13 +149,13 @@ class InterpreteTriplos:  # Evalúa las operaciones y resuelve sus referencias a
                 
                 if siguiente.direccion_actual > 4294967295:  # Evita convertir a IPv4 una posición fuera del rango de 32 bits.
                     texto = "fin del espacio IPv4"  # Representa el final del rango cuando no existe otra IPv4.
-                else:
+                else:  # Selecciona el caso en que la dirección siguiente todavía es representable en IPv4.
                     texto = str(IPv4Address(siguiente.direccion_actual))  # Muestra la siguiente dirección en notación IPv4.
                 
                 ejecucion.valores[indice] = siguiente  # Guarda el resultado con el índice del triplo para resolver referencias posteriores.
                 ejecucion.comprobaciones[indice] = f'SIGUIENTE_CURSOR({argumento1}) -> {asignacion.subred.broadcast_address} + 1 -> ({indice}) = {texto}'  # Registra el desarrollo original, los valores sustituidos y el resultado.
             
-            else:
+            else:  # Atiende los operadores que no corresponden a ninguna rama implementada.
                 raise NotImplementedError(f'Operador pendiente de implementar: {operador}')  # Detiene el procesamiento cuando se incumple la condición requerida.
         return ejecucion  # Entrega los resultados y comprobaciones obtenidos en esta ejecución.
 
