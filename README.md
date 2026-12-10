@@ -14,9 +14,18 @@ La versión v1.4.1 incorpora ejecución nativa real del código objeto, conserva
 - Ejecución explícita, asíncrona y cancelable del COFF AMD64 existente, enlazado como DLL temporal mediante LLVM/LLD.
 - Resultados VLSM recuperados del búfer nativo y comprobados contra el intérprete de triplos. Tabla y texto, copia, exportación TXT y tres opciones de copia para uso externo.
 - Validación de vigencia del objeto, recuperación parcial de bloques válidos, errores controlados y limpieza de temporales.
-- **1018 pruebas automatizadas aprobadas en Windows**, sin fallos ni omisiones; 104 adicionales respecto a v1.4.0.
+- **1026 pruebas automatizadas aprobadas en Windows**, sin fallos ni omisiones; 112 adicionales respecto a v1.4.0.
 
 Consulta [Ejecución nativa: arquitectura, uso y validación](Documentacion/Ejecucion_Nativa.md) para el contrato ABI, los procedimientos y los límites de la funcionalidad.
+
+### Revisión SASM del 10 de diciembre de 2026
+
+- Generación automática de programas completos NASM x64 para SASM.
+- Una única vista Ensamblador con código listo para copiar y ejecutar.
+- Reserva dinámica de memoria y conservación de la ejecución nativa.
+- 1026 pruebas aprobadas, sin fallos ni omisiones.
+- Instalador reconstruido con PyInstaller 6.20.0 e Inno Setup 7.1.0.
+- Los usuarios de v1.4.1 deben reinstalar manualmente esta revisión.
 
 ## Novedades de v1.4.0
 
@@ -151,7 +160,7 @@ Write-Host "Codigo de salida: $LASTEXITCODE"
 
 La candidata v1.4.0 (commit `28fde70e0d7cff1b11ea03df5b8ae7368f78ed8d`) se construyó con PyInstaller 6.20.0 e Inno Setup 6.7.3, ambos con salida 0. Conserva el `AppId` y la ruta por usuario. Se validaron 914 pruebas en Windows, ejecución del EXE con PATH restringido sin NASM externo, exportación COFF, Excel y reporte. No se realizó instalación limpia en otro Windows; la actualización real desde v1.3.1 fue verificada después de publicar.
 
-**Instalador de esta edición:** [TecNet.Finder.1.4.1.Setup.exe](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.1/TecNet.Finder.1.4.1.Setup.exe) (Windows x64, 71 233 218 bytes). **SHA-256:** `EA16408E2D4790038980B9E18B84BDB84EFFA2BD98A76419F7FC05567CB83F15`.
+**Instalador de esta edición:** [TecNet.Finder.1.4.1.Setup.exe](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.1/TecNet.Finder.1.4.1.Setup.exe) (Windows x64, 71 230 479 bytes). **SHA-256:** `C3441A5B4857DFE2FBA12E196A380413BAAC85201C7067179E8F2CD34E1C4AC6`.
 
 **Importante:** el ejecutable `TecNetFinder.exe` depende de los archivos de la carpeta `TecNetFinder/_internal`. Para distribuirlo, conserva toda la carpeta o utiliza el instalador; no copies únicamente el EXE.
 

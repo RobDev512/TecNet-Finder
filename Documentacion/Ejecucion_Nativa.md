@@ -27,9 +27,9 @@ El menú de terminal ofrece tres alternativas:
 |---|---|
 | Copiar script ASM (NASM + LLD + Python x64) | PowerShell autónomo con ensamblador completo y llamador; requiere NASM, LLD y Python x64 en Windows. |
 | Copiar script OBJ (LLD + Python x64) | PowerShell autónomo con objeto completo codificado en Base64 y llamador; no requiere NASM. |
-| Copiar código visible para uso externo | Texto exacto de la representación y filtro seleccionados; no añade un llamador. |
+| Copiar código visible para uso externo | En la vista Ensamblador copia el programa completo compatible con SASM; las demás representaciones conservan su comportamiento. |
 
-Pega los dos primeros scripts en **PowerShell**, no CMD. En el script se puede configurar `RUTA_TXT` con una ruta absoluta nueva para guardar la salida, o `RUTA_OBJETO` para usar el objeto previamente guardado cuya huella coincida. No se necesita que TecNet Finder esté abierto. El objeto `.obj` no es un EXE, y el ASM representa una función Windows x64, no un programa DOS autónomo. Para ejecutarlo con otra herramienta deben respetarse el formato y el ABI, o enlazarlo con un llamador compatible. EMU8086 es de 16 bits y no es compatible con este destino. Un depurador x64 requiere un ejecutable o llamador enlazado, no solamente pegar el texto.
+Pega los dos primeros scripts en **PowerShell**, no CMD. En el script se puede configurar `RUTA_TXT` con una ruta absoluta nueva para guardar la salida, o `RUTA_OBJETO` para usar el objeto previamente guardado cuya huella coincida. No se necesita que TecNet Finder esté abierto. El objeto `.obj` no es un EXE, y el ASM interno representa una función Windows x64. La vista Ensamblador genera además un programa completo para SASM. Para ejecutarlo con otra herramienta deben respetarse el formato y el ABI, o enlazarlo con un llamador compatible. EMU8086 es de 16 bits y no es compatible con este destino. Un depurador x64 requiere un ejecutable o llamador enlazado, no solamente pegar el texto.
 
 ## Contrato técnico
 
@@ -110,7 +110,7 @@ Esperado: diagnóstico y ningún resultado ejecutable; no debe conservarse la sa
 - [ ] Caso A: compilación, ejecución, nueve columnas, texto y TXT; copiar ambos scripts y ejecutarlos desde PowerShell fuera del repositorio.
 - [ ] Caso B: recompilar e inspeccionar el resultado y la advertencia de nombre opcional.
 - [ ] Caso C y D: recuperación parcial y bloqueo sin objeto, sin resultados obsoletos.
-- [ ] Cambiar filtro y representación: copiar código visible respeta la vista; ejecución y scripts siguen siendo del objeto completo.
+- [ ] Cambiar filtro y representación: copiar código visible respeta la vista y conserva completo el programa SASM; ejecución y scripts siguen siendo del objeto completo.
 - [ ] Redimensionar y mover divisor: mínimos, apilado, selectores legibles, tabla centrada y desplazamiento horizontal cuando sea necesario.
 - [ ] Revisar al menos tema claro y oscuro, tipografía y los seis idiomas; no debe perderse el resultado al cambiar idioma/tema.
 - [ ] Ejecutar repetidamente y editar/recompilar: salida anterior invalidada. Si la ejecución termina antes de pulsar Detener, usar la prueba automatizada de cancelación (no añadir retrasos artificiales).
@@ -123,4 +123,10 @@ No marcar comprobaciones manuales no realizadas. Las evidencias y reportes expor
 Aplicación empaquetada con NASM 3.02 y LLD 23.1.7 privados. Instalador y actualización verificados en Windows. Se incorporaron avisos de terceros y se preservó su integridad en Git. No se realizó una instalación limpia en otro equipo ni una auditoría legal completa.
 
 Instalador publicado: [2026-12-09](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.1).
-SHA-256: `EA16408E2D4790038980B9E18B84BDB84EFFA2BD98A76419F7FC05567CB83F15`.
+SHA-256: `C3441A5B4857DFE2FBA12E196A380413BAAC85201C7067179E8F2CD34E1C4AC6`.
+
+## Revisión SASM — 10 de diciembre de 2026
+
+La vista Ensamblador genera un programa completo para SASM con NASM de 64 bits e io64.inc. No requiere insertar una plantilla manualmente. El objeto COFF conserva su contrato nativo original.
+
+Se aprobaron 1026 pruebas automatizadas en Windows y se verificaron la ejecución directa en SASM, el empaquetado y la reinstalación de v1.4.1. No se ha confirmado la opción Ejecutar en una nueva ventana de SASM.

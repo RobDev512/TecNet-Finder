@@ -3,7 +3,7 @@
 ## Estado actual
 
 **Edición de este roadmap:** [v1.4.1](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.1) — Native Execution Update.
-**Estado general:** v1.4.1 publicada; 1018 pruebas automatizadas aprobadas en Windows. Ejecución empaquetada y actualización desde v1.4.0 verificadas.
+**Estado general:** v1.4.1 publicada; 1026 pruebas automatizadas aprobadas en Windows. Ejecución empaquetada y actualización desde v1.4.0 verificadas.
 **Siguiente etapa planificada:** v1.4.2 — Components & Setup Update.
 
 > Cada versión debe cubrir una necesidad académica concreta y, además,
@@ -315,9 +315,9 @@ No se realizó una instalación limpia en otro sistema Windows. Se conservan la 
 
 **Estado:** Aplicada
 **Release:** [v1.4.1](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.1)
-**Instalador:** [Windows x64](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.1/TecNet.Finder.1.4.1.Setup.exe) (71 233 218 bytes).
-**SHA-256:** `EA16408E2D4790038980B9E18B84BDB84EFFA2BD98A76419F7FC05567CB83F15`
-**Pruebas automatizadas:** 1018 aprobadas en Windows.
+**Instalador:** [Windows x64](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.1/TecNet.Finder.1.4.1.Setup.exe) (71 230 479 bytes).
+**SHA-256:** `C3441A5B4857DFE2FBA12E196A380413BAAC85201C7067179E8F2CD34E1C4AC6`
+**Pruebas automatizadas:** 1026 aprobadas en Windows.
 
 Complementar la generación de código objeto de v1.4.0 con la ejecución real del código máquina x86-64 y la visualización de sus resultados, conservando las seis fases existentes del compilador.
 
@@ -335,6 +335,9 @@ Ejecución nativa del código objeto y visualización de su salida junto al ensa
 - [x] Integrar dos paneles adaptables para código objeto y salida de ejecución, conservando los modos existentes.
 - [x] Mostrar resultados en tabla y texto, con opciones de copia y exportación TXT.
 - [x] Facilitar la ejecución externa del ensamblador y del archivo objeto generado, sin depender de EMU8086.
+- [x] Generar ensamblador completo para SASM sin plantilla manual.
+- [x] Unificar la vista Ensamblador y conservar la ejecución nativa.
+- [x] Validar la revisión con 1026 pruebas y ejecución directa en SASM.
 - [x] Distribuir LLD como dependencia privada con las licencias y avisos correspondientes.
 - [x] Validar ejecución desde código fuente (1007 pruebas aprobadas en Windows tras la fase 3).
 - [x] Completar la validación integral y documentar los resultados finales.

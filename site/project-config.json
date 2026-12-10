@@ -75,7 +75,7 @@
         },
         {
           "title": "Código objeto",
-          "text": "Ensamblador x86-64, listado NASM, hexadecimal y binario; guardado del objeto COFF completo."
+          "text": "Ensamblador completo para SASM x64, listado NASM, hexadecimal y binario; guardado del objeto COFF completo."
         },
         {
           "title": "Ejecución nativa",
@@ -91,8 +91,8 @@
         "items": [
           "NASM y LLD privados; ejecución en un proceso independiente.",
           "Tabla y texto de resultados con exportación TXT.",
-          "Scripts PowerShell para ejecución externa ASM y OBJ.",
-          "1018 pruebas aprobadas en Windows y actualización desde v1.4.0 verificada."
+          "Programas completos para SASM y scripts PowerShell para ejecución externa ASM y OBJ.",
+          "1026 pruebas aprobadas en Windows y actualización desde v1.4.0 verificada."
         ],
         "link": {
           "label": "Ver v1.4.1 en GitHub →",
