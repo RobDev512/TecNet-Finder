@@ -73,12 +73,16 @@ def prueba_ensamblado_no_bloquea_ventana(ensamblado_lento, localizado, tmp_path)
     assert not panel.boton_analizar.isEnabled()  # Comprueba que no se cumpla estado habilitado de panel.boton_analizar.
     visor.selector_instruccion.setCurrentIndex(1)  # Selecciona el índice 1 en visor.selector_instruccion para probar esa vista o filtro.
     clave = visor.selector_instruccion.currentData()  # Guarda en clave el resultado de visor.selector_instruccion.currentData().
+    assert visor.selector_instruccion.isEnabled() and clave is not None
+    programa = visor.texto.toPlainText()
+    assert "main:" in programa and "tnf_calcular_vlsm:" in programa
     v._analizar_codigo()  # No permite otra compilación mientras NASM trabaja.
     assert servicio.ensamblar.call_count == 1  # Comprueba que cantidad de llamadas de servicio.ensamblar sea igual a 1.
     _terminar(v, liberar)  # Invoca _terminar con v, liberar.
     assert not r.ensamblado_pendiente and r.codigo_objeto is not None  # Comprueba que no se cumpla indicador de ensamblado pendiente de r y que resultado del ensamblado de r no sea None (ausente).
     assert visor.boton_guardar.isEnabled() and panel.boton_analizar.isEnabled()  # Comprueba que estado habilitado de botón de guardar de visor sea verdadero y que estado habilitado de panel.boton_analizar sea verdadero.
     assert visor.selector_instruccion.currentData() == clave  # Comprueba que clave interna seleccionada en selector de procedencia de visor sea igual a clave.
+    assert visor.texto.toPlainText() == programa
     ruta = tmp_path / "salida.obj"  # Establece ruta con tmp_path / 'salida.obj' para preparar o registrar el estado de prueba.
     visor.guardar_objeto(ruta)  # Exporta todos los bytes del COFF a ruta mediante el visor.
     assert ruta.read_bytes() == r.codigo_objeto.objeto  # Comprueba que bytes leídos de ruta sea igual a archivo COFF completo de resultado del ensamblado de r.

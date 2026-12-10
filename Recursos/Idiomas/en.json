@@ -609,6 +609,8 @@
     "resultados.optimizacion.cambio": "{codigo}: constant folding and propagation. Originals {indices} → ({nuevo}); HOSTS {hosts}, block {bloque}.",
     "resultados.optimizacion.fallo": "Could not complete optimization: {detalle}",
     "resultados.objeto.asm": "Assembly",
+    "resultados.objeto.origen_asm": "Navigate by source line. Copy preserves the complete program.",
+    "resultados.objeto.resumen_sasm": "NASM x64 · SASM (io64.inc) · Sizes refer to the native COFF object.",
     "resultados.objeto.listado": "NASM listing",
     "resultados.objeto.hex": "Hexadecimal",
     "resultados.objeto.bin": "Binary",

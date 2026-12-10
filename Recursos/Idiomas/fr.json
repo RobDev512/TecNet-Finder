@@ -609,6 +609,8 @@
     "resultados.optimizacion.cambio": "{codigo} : repliement et propagation des constantes. Originaux {indices} → ({nuevo}) ; HOSTS {hosts}, bloc {bloque}.",
     "resultados.optimizacion.fallo": "Impossible de terminer l’optimisation : {detalle}",
     "resultados.objeto.asm": "Assembleur",
+    "resultados.objeto.origen_asm": "Navigation par ligne. La copie conserve le programme complet.",
+    "resultados.objeto.resumen_sasm": "NASM x64 · SASM (io64.inc) · Les tailles concernent l’objet COFF natif.",
     "resultados.objeto.listado": "Listing NASM",
     "resultados.objeto.hex": "Hexadécimal",
     "resultados.objeto.bin": "Binaire",

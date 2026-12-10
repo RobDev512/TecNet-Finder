@@ -265,7 +265,7 @@ class VisorCodigoObjeto(QWidget):  # Define la pestaña responsable de visualiza
         self._actualizar_selector()  # Reconstruye las opciones de procedencia para el nuevo resultado.
         # ASM sigue disponible aunque NASM no haya podido generar el objeto.
         if obj is None and asm:  # Detecta que existe ensamblador pero todavía no se obtuvo el objeto binario.
-            self.selector_vista.setCurrentIndex(self.selector_vista.findData("asm"))  # Selecciona la vista ASM para mantener visible la etapa completada.
+            self.selector_vista.setCurrentIndex(self.selector_vista.findData("asm"))  # Mantiene visible el programa ensamblador completo.
         self._cambiar_vista()  # Ajusta los controles y muestra el contenido de la compilación nueva.
 
     def actualizar_ensamblado(self, resultado):  # Recibe el resultado de NASM cuando termina un ensamblado diferido.
@@ -289,7 +289,7 @@ class VisorCodigoObjeto(QWidget):  # Define la pestaña responsable de visualiza
     def _cambiar_vista(self, _indice=0):  # Ajusta la disponibilidad del filtro al cambiar el tipo de representación.
         modo = self.selector_vista.currentData()  # Obtiene el identificador interno del modo seleccionado.
         # Si el listado no puede verificarse byte a byte, no se filtra el binario.
-        filtrable = modo == "asm" or self.filas is not None  # Permite filtrar ASM directamente y las demás representaciones solo con listado verificado.
+        filtrable = modo == "asm" or self.filas is not None  # En ASM el origen permite navegar; los bytes solo se filtran con listado verificado.
         if not filtrable:  # Detecta que no se puede establecer una correspondencia confiable por línea.
             anterior = self.selector_instruccion.blockSignals(True)  # Suspende señales mientras se elimina una selección de filtro no aplicable.
             self.selector_instruccion.setCurrentIndex(0)  # Restablece el filtro a todas las instrucciones para conservar el binario completo.
@@ -311,9 +311,19 @@ class VisorCodigoObjeto(QWidget):  # Define la pestaña responsable de visualiza
         self.campo_fuente.setToolTip(fuente)  # Añade esa misma instrucción como texto emergente para consultar su contenido completo.
         self.campo_fuente.setCursorPosition(0)  # Coloca el cursor al comienzo del campo para mostrar el inicio de la instrucción.
         contenido = ""  # Inicializa el contenido sin texto para las vistas que todavía no estén disponibles.
-        if modo == "asm":  # Selecciona la representación de código fuente ensamblador.
-            contenido = asm if grupo is None else "\n".join(  # Utiliza todo el ASM en vista general o prepara una selección de líneas.
-                l for n, l in enumerate(asm.splitlines(), 1) if incluir(n))  # Recorre las líneas con numeración desde uno y conserva únicamente las incluidas por el filtro.
+        desplazamiento_asm = None
+        if modo == "asm":
+            # Mostrar siempre el programa completo para SASM. El origen sirve
+            # para navegar, no para extraer fragmentos que no puedan ejecutarse.
+            completo = (r.ensamblador_sasm or "") if r is not None else ""
+            contenido = completo
+            if asm and completo.endswith(asm):
+                prefijo = completo[:-len(asm)]
+                contenido = prefijo + formatear_asm(asm)
+                if grupo is not None:
+                    primera = next((n for n, g in self.origenes.items() if g == grupo), None)
+                    if primera is not None:
+                        desplazamiento_asm = prefijo.count("\n") + primera - 1
         elif obj is not None and modo == "listado":  # Selecciona el listado de NASM únicamente cuando ya existe un objeto.
             if grupo is None:  # Comprueba si el usuario eligió la vista sin filtro.
                 contenido = obj.listado  # Recupera el listado completo tal como fue producido por NASM.
@@ -323,9 +333,16 @@ class VisorCodigoObjeto(QWidget):  # Define la pestaña responsable de visualiza
         elif obj is not None:  # Selecciona la representación hexadecimal o binaria cuando ya existe un objeto.
             filas = None if grupo is None else [f for f in self.filas or [] if incluir(f[0])]  # Usa el binario completo o las filas verificadas que corresponden al filtro activo.
             contenido = texto_maquina(obj.codigo_maquina, modo, filas)  # Convierte los bytes reales al formato solicitado sin modificar su contenido.
-        if modo in ("asm", "listado"):  # Identifica las vistas textuales en las que se formatean mnemónicos y registros.
-            contenido = formatear_asm(contenido, listado=modo == "listado")  # Aplica mayúsculas de presentación al ASM o a la parte de código del listado.
+        if modo == "listado":
+            contenido = formatear_asm(contenido, listado=True)
         self.texto.setPlainText(contenido)  # Sustituye el contenido del visor con texto plano de la representación seleccionada.
+        if desplazamiento_asm is not None:
+            bloque = self.texto.document().findBlockByNumber(desplazamiento_asm)
+            if bloque.isValid():
+                cursor = self.texto.textCursor()
+                cursor.setPosition(bloque.position())
+                self.texto.setTextCursor(cursor)
+                self.texto.centerCursor()
         self.accion_copiar.setEnabled(bool(contenido))  # Habilita el copiado solo cuando existe texto visible.
         self.visor_ejecucion.accion_codigo.setEnabled(bool(contenido))
         self.selector_instruccion.setToolTip(self.selector_instruccion.currentText())
@@ -333,6 +350,9 @@ class VisorCodigoObjeto(QWidget):  # Define la pestaña responsable de visualiza
         self.selector_vista.setEnabled(bool(asm or obj))  # Habilita el selector de representación si hay ensamblador o un objeto generado.
         self.resumen.setText(self._t("resumen", objeto=obj.tamano_objeto, maquina=obj.tamano_codigo)  # Construye el resumen localizado con los tamaños reales del COFF y de .text.
                             if obj is not None else "x86-64 · NASM · COFF AMD64" if asm else "")  # Muestra la arquitectura y formato previstos mientras existe ASM pero todavía no el objeto.
+        if modo == "asm" and contenido:
+            self.resumen.setText(self._t("resumen_sasm") + (
+                "\n" + self.resumen.text() if obj is not None else ""))
         estado = ""  # Inicializa sin aviso adicional para la vista que ya tiene resultados completos.
         if r is None:  # Comprueba si todavía no se ha realizado una compilación válida para el visor.
             estado = self._t("vacio")  # Selecciona el mensaje localizado de estado vacío.
@@ -342,7 +362,9 @@ class VisorCodigoObjeto(QWidget):  # Define la pestaña responsable de visualiza
             estado = self._t("ensamblando")  # Selecciona el aviso de ensamblado pendiente de finalizar.
         elif obj is None:  # Detecta que no se generó un archivo objeto exportable.
             estado = self._t("no_disponible")  # Selecciona el mensaje que explica que el objeto no está disponible.
-        elif grupo is not None:  # Detecta si el contenido completo se está mostrando con un filtro de procedencia.
+        elif modo == "asm" and grupo is not None:
+            estado = self._t("origen_asm")
+        elif grupo is not None:  # Detecta si se aplica un filtro de procedencia a los bytes o al listado.
             estado = self._t("filtro")  # Selecciona el aviso que aclara que guardar conserva el archivo completo.
         self.etiqueta_estado.setText(estado)  # Actualiza la etiqueta con el estado que corresponde a esta compilación y vista.
         self.etiqueta_estado.setVisible(bool(estado))  # Oculta el indicador si no existe ningún mensaje que deba mostrarse.

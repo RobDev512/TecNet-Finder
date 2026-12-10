@@ -609,6 +609,8 @@
     "resultados.optimizacion.cambio": "{codigo}: avaliação e propagação de constantes. Originais {indices} → ({nuevo}); HOSTS {hosts}, bloco {bloque}.",
     "resultados.optimizacion.fallo": "Não foi possível concluir a otimização: {detalle}",
     "resultados.objeto.asm": "Assembly",
+    "resultados.objeto.origen_asm": "Navegação por linha. Copiar preserva o programa completo.",
+    "resultados.objeto.resumen_sasm": "NASM x64 · SASM (io64.inc) · Os tamanhos referem-se ao objeto COFF nativo.",
     "resultados.objeto.listado": "Listagem NASM",
     "resultados.objeto.hex": "Hexadecimal",
     "resultados.objeto.bin": "Binário",

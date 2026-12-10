@@ -22,6 +22,7 @@ from Compilador.analizador_lexico import AnalizadorLexico  # Proporciona la prim
 from Compilador.analizador_semantico import AnalizadorSemantico  # Proporciona la fase que valida el significado de los bloques sintácticamente correctos.
 from Compilador.analizador_sintactico import AnalizadorSintactico  # Proporciona la fase que comprueba el orden gramatical de los tokens reconocidos.
 from Compilador.generador_codigo_objeto import GeneradorCodigoObjeto  # Importa el traductor de triplos optimizados a ensamblador x86-64.
+from Compilador.generador_programa_sasm import generar_programa_sasm
 from Compilador.optimizador_local import OptimizadorLocal  # Importa la fase que simplifica localmente la representación intermedia.
 from Motor.compilacion.ensamblador_objeto import EnsambladorObjeto, ErrorEnsamblado  # Importa el servicio NASM y la excepción controlada de ensamblado.
 from Compilador.generador_triplos import GeneradorTriplos  # Traduce cada bloque válido a operaciones intermedias numeradas.
@@ -165,6 +166,7 @@ class FlujoCompilacion:  # Coordina en orden todas las etapas actualmente conect
 
         try:  # Protege la generación de ensamblador ante una representación incompatible.
             resultado.ensamblador = GeneradorCodigoObjeto().generar(optimizacion.codigo)  # Traduce exclusivamente la representación optimizada que superó las comprobaciones.
+            resultado.ensamblador_sasm = generar_programa_sasm(optimizacion.codigo, resultado.ensamblador)
         except (ValueError, TypeError, OverflowError) as error:  # Captura los fallos controlados que impiden traducir los triplos.
             resultado.fallo_etapa_posterior = FalloEtapaPosterior("traduccion", str(error))  # Registra el fallo de traducción y conserva la optimización ya validada.
             return  # Evita invocar NASM cuando no existe texto ensamblador válido.

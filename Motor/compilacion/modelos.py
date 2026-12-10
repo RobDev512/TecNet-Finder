@@ -124,6 +124,7 @@ class ResultadoCompilacion:  # Representa el resultado general que posteriorment
     codigo_objeto: ResultadoCodigoObjeto | None = None  # Conserva los bytes y listado del objeto una vez ensamblado correctamente.
     fallo_etapa_posterior: FalloEtapaPosterior | None = None  # Almacena el fallo técnico sin destruir las salidas de las fases anteriores.
     ensamblado_pendiente: bool = False  # Indica que la llamada externa a NASM quedó diferida para el hilo trabajador.
+    ensamblador_sasm: str | None = None  # Programa completo para copiar en SASM; separado del COFF.
 
 
     @property  # Construye dinámicamente una única colección con todos los diagnósticos existentes.

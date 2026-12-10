@@ -609,6 +609,8 @@
     "resultados.optimizacion.cambio": "{codigo}: calculatio et propagatio constantium. Originalia {indices} → ({nuevo}); HOSTS {hosts}, truncus {bloque}.",
     "resultados.optimizacion.fallo": "Optimizatio perfici non potuit: {detalle}",
     "resultados.objeto.asm": "Codex assemblatoris",
+    "resultados.objeto.origen_asm": "Navigatio per lineam. Exemplum integrum servatur.",
+    "resultados.objeto.resumen_sasm": "NASM x64 · SASM (io64.inc) · Magnitudines ad obiectum COFF nativum pertinent.",
     "resultados.objeto.listado": "Index NASM",
     "resultados.objeto.hex": "Hexadecimalis",
     "resultados.objeto.bin": "Binarius",

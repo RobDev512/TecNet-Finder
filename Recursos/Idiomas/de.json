@@ -609,6 +609,8 @@
     "resultados.optimizacion.cambio": "{codigo}: Konstantenfaltung und -propagation. Originale {indices} → ({nuevo}); HOSTS {hosts}, Block {bloque}.",
     "resultados.optimizacion.fallo": "Optimierung konnte nicht abgeschlossen werden: {detalle}",
     "resultados.objeto.asm": "Assembler",
+    "resultados.objeto.origen_asm": "Navigation nach Quellzeile. Kopieren erhält das vollständige Programm.",
+    "resultados.objeto.resumen_sasm": "NASM x64 · SASM (io64.inc) · Größen beziehen sich auf das native COFF-Objekt.",
     "resultados.objeto.listado": "NASM-Listing",
     "resultados.objeto.hex": "Hexadezimal",
     "resultados.objeto.bin": "Binär",

@@ -52,7 +52,9 @@ def prueba_claves_nuevas_seis_idiomas():  # Define el caso de prueba: claves nue
     carpeta = Path(__file__).resolve().parents[2] / "Recursos" / "Idiomas"  # Establece carpeta con Path(__file__).resolve().parents[2] / 'Recursos' / 'Idiomas' para preparar o registrar el estado de prueba.
     base = json.loads((carpeta / "es.json").read_text(encoding="utf-8"))  # Guarda en base el resultado de json.loads((carpeta / 'es.json').read_text(encoding='utf-8')).
     claves = [k for k in base if k.startswith(("resultados.optimizacion.", "resultados.objeto."))]  # Establece claves con [k for k in base if k.startswith(('resultados.optimizacion.', 'resultados.objeto.'))] para preparar o registrar el estado de prueba.
-    assert len(claves) == 19  # Comprueba que el número de elementos de claves sea igual a 19.
+    assert len(claves) == 21
+    assert base["resultados.objeto.asm"] == "Ensamblador"
+    assert "resultados.objeto.sasm" not in base
     assert "resultados.objeto.ensamblando" in claves  # Comprueba que 'resultados.objeto.ensamblando' esté contenido en claves.
     for idioma in ("es", "en", "pt", "fr", "de", "la"):  # Recorre ('es', 'en', 'pt', 'fr', 'de', 'la') y asigna cada elemento a idioma.
         datos = json.loads((carpeta / f"{idioma}.json").read_text(encoding="utf-8"))  # Guarda en datos el resultado de json.loads((carpeta / f'{idioma}.json').read_text(encoding='utf-8')).

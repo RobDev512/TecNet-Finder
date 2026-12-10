@@ -610,6 +610,8 @@
     "resultados.optimizacion.cambio": "{codigo}: plegado y propagación de constantes. Originales {indices} → ({nuevo}); HOSTS {hosts}, bloque {bloque}.",
     "resultados.optimizacion.fallo": "No se pudo completar la optimización: {detalle}",
     "resultados.objeto.asm": "Ensamblador",
+    "resultados.objeto.origen_asm": "Navegación por línea. Copiar conserva el programa completo.",
+    "resultados.objeto.resumen_sasm": "NASM x64 · SASM (io64.inc) · Los tamaños corresponden al objeto nativo COFF.",
     "resultados.objeto.listado": "Listado NASM",
     "resultados.objeto.hex": "Hexadecimal",
     "resultados.objeto.bin": "Binario",

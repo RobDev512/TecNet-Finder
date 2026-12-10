@@ -74,10 +74,13 @@ def prueba_filtrado_optimizacion_y_copia(panel):  # Define el caso de prueba: fi
 def prueba_codigo_objeto_copia_y_guarda_completo(panel, tmp_path):  # Define el caso de prueba: codigo objeto copia y guarda completo.
     r = cargar(panel)  # Guarda en r el resultado de cargar(panel).
     obj = panel.visor_codigo_objeto  # Establece obj con panel.visor_codigo_objeto para preparar o registrar el estado de prueba.
+    obj.selector_vista.setCurrentIndex(obj.selector_vista.findData("asm"))
     obj.selector_instruccion.setCurrentIndex(2)  # Selecciona el índice 2 en obj.selector_instruccion para probar esa vista o filtro.
     assert obj.campo_fuente.text() == FUENTE.splitlines()[1]  # Comprueba que texto visible de campo de fuente de obj sea igual a líneas de FUENTE en el índice 1.
     assert "0x0A000000" in obj.texto.toPlainText()  # Comprueba que '0x0A000000' esté contenido en texto plano de obj.texto.
-    assert "0xC0A80100" not in obj.texto.toPlainText()  # Comprueba que '0xC0A80100' no esté contenido en texto plano de obj.texto.
+    assert "0xC0A80100" in obj.texto.toPlainText()  # El origen navega sin recortar el programa.
+    assert "main:" in obj.texto.toPlainText()
+    assert "; Triplo" in obj.texto.textCursor().block().text()
     obj.accion_copiar.trigger()  # Simula la pulsación de obj.accion_copiar para activar su acción conectada.
     assert QApplication.clipboard().text() == obj.texto.toPlainText()  # Comprueba que texto visible de portapapeles de QApplication sea igual a texto plano de obj.texto.
     destino = tmp_path / "programa.obj"  # Establece destino con tmp_path / 'programa.obj' para preparar o registrar el estado de prueba.
@@ -115,6 +118,7 @@ def prueba_idioma_conserva_seleccion(panel):  # Define el caso de prueba: idioma
     cargar(panel)  # Invoca cargar con panel.
     opt, obj = panel.visor_optimizacion, panel.visor_codigo_objeto  # Establece (opt, obj) con (panel.visor_optimizacion, panel.visor_codigo_objeto) para preparar o registrar el estado de prueba.
     opt.selector_instruccion.setCurrentIndex(2)  # Selecciona el índice 2 en opt.selector_instruccion para probar esa vista o filtro.
+    obj.selector_vista.setCurrentIndex(obj.selector_vista.findData("asm"))
     obj.selector_instruccion.setCurrentIndex(2)  # Selecciona el índice 2 en obj.selector_instruccion para probar esa vista o filtro.
     opt.establecer_idioma("en")  # Cambia el idioma de opt a 'en' para verificar la traducción de la vista.
     obj.establecer_idioma("en")  # Cambia el idioma de obj a 'en' para verificar la traducción de la vista.
@@ -158,3 +162,25 @@ def prueba_presentacion_mayusculas_sin_modificar_objeto(panel, tmp_path):  # Def
     destino = tmp_path / "mayusculas.obj"  # Establece destino con tmp_path / 'mayusculas.obj' para preparar o registrar el estado de prueba.
     obj.guardar_objeto(destino)  # Exporta todos los bytes del COFF a destino mediante el visor.
     assert destino.read_bytes() == r.codigo_objeto.objeto  # Comprueba que bytes leídos de destino sea igual a archivo COFF completo de resultado del ensamblado de r.
+
+def prueba_programa_sasm_predeterminado_y_copia(panel):
+    r = cargar(panel)
+    obj = panel.visor_codigo_objeto
+    assert obj.selector_vista.currentData() == "asm"
+    assert obj.selector_vista.currentText() == "Ensamblador"
+    assert [obj.selector_vista.itemData(i) for i in range(obj.selector_vista.count())] == ["asm", "listado", "hex", "bin"]
+    assert obj.selector_instruccion.isEnabled()
+    texto = obj.texto.toPlainText()
+    assert texto.count("main:") == 1
+    assert texto.count("tnf_calcular_vlsm:") == 1
+    assert '%include "io64.inc"' in texto
+    assert "MOV R9D, 64" in texto
+    assert "MOV R9D, 32" in texto
+    obj.selector_instruccion.setCurrentIndex(2)
+    assert obj.texto.toPlainText() == texto
+    assert obj.campo_fuente.text() == FUENTE.splitlines()[1]
+    assert "; Triplo" in obj.texto.textCursor().block().text()
+    obj.accion_copiar.trigger()
+    assert QApplication.clipboard().text() == texto
+    assert r.codigo_objeto.ensamblador == r.ensamblador
+    assert "main:" not in r.ensamblador
