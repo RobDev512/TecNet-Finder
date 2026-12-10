@@ -6,7 +6,7 @@
 
 El compilador conserva las seis fases: léxico, sintáctico, semántico, código intermedio, optimización y generación de código objeto. La ejecución es una funcionalidad complementaria de la última fase, no un séptimo análisis. La salida de compilación es ensamblador NASM y objeto COFF AMD64; la salida de ejecución son los resultados VLSM del programa generado.
 
-El 9 de diciembre de 2026 se verificaron 978 pruebas tras el motor y 1007 tras la interfaz (commit `7af1bb2`), sin fallos ni omisiones, en Windows. Se comprobaron resultados internos y externos ASM/OBJ de siete subredes. La instalación v1.4.1 y el actualizador aún no están verificados. No se modifica la publicación ni los entregables académicos de v1.4.0.
+Se aprobaron 978 pruebas tras el motor, 1007 tras la interfaz, 1014 en la fase 4 y 1018 en la fase 5. Se verificó la ejecución desde código fuente y el EXE empaquetado, además de la actualización desde v1.4.0 en Windows.
 
 ## Uso en la aplicación
 
@@ -118,6 +118,9 @@ Esperado: diagnóstico y ningún resultado ejecutable; no debe conservarse la sa
 
 No marcar comprobaciones manuales no realizadas. Las evidencias y reportes exportados se guardan fuera del repositorio.
 
-## Pendiente para fase 5
+## Cierre de la fase 5
 
-Verificar la procedencia, licencias/avisos y dependencias de LLD, distribuirlo en la carpeta privada `_internal/Dependencias/LLD`, revisar el entorno de subprocesos congelados, ajustar metadatos a v1.4.1, construir EXE e instalador, probar con PATH restringido, comprobar actualización real desde v1.4.0 y conservación de preferencias, calcular SHA-256 y publicar únicamente después de validar. Los scripts externos seguirán requiriendo herramientas propias. No afirmar una instalación limpia en otro Windows si no se ha realizado.
+Aplicación empaquetada con NASM 3.02 y LLD 23.1.7 privados. Instalador y actualización verificados en Windows. Se incorporaron avisos de terceros y se preservó su integridad en Git. No se realizó una instalación limpia en otro equipo ni una auditoría legal completa.
+
+Instalador publicado: [2026-12-09](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.1).
+SHA-256: `EA16408E2D4790038980B9E18B84BDB84EFFA2BD98A76419F7FC05567CB83F15`.

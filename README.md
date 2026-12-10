@@ -2,19 +2,19 @@
 
 **TecNet Finder** es una aplicación de escritorio en Python y PySide6 que utiliza un lenguaje específico de dominio (DSL) para analizar instrucciones de redes IPv4 y calcular subredes mediante VLSM.
 
-**Última versión estable:** [v1.4.0 — Compiler Update](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0). Cierre funcional de las Unidades 3 y 4 de Lenguajes y Autómatas II: optimización local de triplos y generación de código objeto x86-64.
+**Última versión estable:** [v1.4.1 — Native Execution Update](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.1). Ejecución nativa del código objeto x86-64 y comprobación de resultados VLSM.
 
 La [v1.3.0 — Intermediate Code Update](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.0) incorporó el código intermedio. La [v1.3.1 — Update & Maintenance](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1) añadió el sistema de actualizaciones. Ambas versiones se conservan en el historial.
 
-## v1.4.1 — Native Execution Update (en desarrollo)
+## v1.4.1 — Native Execution Update
 
-La rama `feature/v1.4.1-native-execution` incorpora ejecución nativa real del código objeto, sin cambiar el DSL ni sus seis fases. No es todavía una publicación instalable. La versión estable y sus enlaces siguen siendo v1.4.0.
+La versión v1.4.1 incorpora ejecución nativa real del código objeto, conservando el DSL y las seis fases del compilador.
 
 - **Fases posteriores → Código objeto:** panel de código y panel de salida con divisor ajustable; se apilan cuando el ancho no permite ambos paneles.
 - Ejecución explícita, asíncrona y cancelable del COFF AMD64 existente, enlazado como DLL temporal mediante LLVM/LLD.
 - Resultados VLSM recuperados del búfer nativo y comprobados contra el intérprete de triplos. Tabla y texto, copia, exportación TXT y tres opciones de copia para uso externo.
 - Validación de vigencia del objeto, recuperación parcial de bloques válidos, errores controlados y limpieza de temporales.
-- Línea base de desarrollo tras la fase 3: **1007 pruebas aprobadas en Windows**, sin fallos ni omisiones (commit `7af1bb2`). Pendientes la validación de la fase 4 y el empaquetado, instalación y actualización de la fase 5.
+- **1018 pruebas automatizadas aprobadas en Windows**, sin fallos ni omisiones; 104 adicionales respecto a v1.4.0.
 
 Consulta [Ejecución nativa: arquitectura, uso y validación](Documentacion/Ejecucion_Nativa.md) para el contrato ABI, los procedimientos y los límites de la funcionalidad.
 
@@ -111,11 +111,11 @@ finally { $env:PATH = $pathAnterior }
 python principal.py
 ```
 
-Los modelos de IA y Ollama son **opcionales** para el compilador. NASM genera el objeto; LLD es necesario para la ejecución nativa de v1.4.1. La rama de desarrollo localiza LLD en una ruta explícita, PATH o la instalación habitual de LLVM. La candidata incluye LLD privado y sus avisos; la validación de la distribución y de las licencias adicionales está pendiente. Los scripts externos requieren herramientas propias y Python x64; no dependen de una instancia abierta de TecNet Finder.
+Los modelos de IA y Ollama son **opcionales**. La aplicación instalada incluye NASM 3.02 y LLD 23.1.7 como dependencias privadas. Los scripts externos requieren sus propias herramientas y Python x64.
 
 ## Crear EXE e instalador en Windows
 
-**Construcción de la candidata v1.4.1 (no publicada).** Se conserva v1.4.0 como versión pública hasta validar el EXE, el instalador y la actualización. La preparación de LLD fija la copia local probada; antes de distribuir se debe confirmar su procedencia y los avisos de licencia de terceros.
+**Construcción de v1.4.1.** Se incluyen NASM, LLD y avisos de terceros. La ejecución empaquetada y la actualización desde v1.4.0 fueron verificadas en Windows.
 
 Requiere **Python 3.11, PyInstaller e Inno Setup 6 o 7**. El empaquetado utiliza los archivos de `Empaquetado/`:
 
@@ -135,6 +135,8 @@ python Empaquetado/preparar_nasm.py
 if ($LASTEXITCODE -ne 0) { throw "No se pudo preparar NASM." }
 python Empaquetado/preparar_lld.py --obtener
 if ($LASTEXITCODE -ne 0) { throw "No se pudo preparar LLD." }
+python Empaquetado/preparar_avisos.py
+if ($LASTEXITCODE -ne 0) { throw "Avisos invalidos." }
 # Ejecuta primero la regresión con NASM y LLD en PATH temporal (sección anterior).
 python -m PyInstaller --noconfirm --clean --workpath "$build\build" --distpath "$build\dist" ".\Empaquetado\TecNetFinder.spec"
 Write-Host "Codigo de salida: $LASTEXITCODE"
@@ -149,7 +151,7 @@ Write-Host "Codigo de salida: $LASTEXITCODE"
 
 La candidata v1.4.0 (commit `28fde70e0d7cff1b11ea03df5b8ae7368f78ed8d`) se construyó con PyInstaller 6.20.0 e Inno Setup 6.7.3, ambos con salida 0. Conserva el `AppId` y la ruta por usuario. Se validaron 914 pruebas en Windows, ejecución del EXE con PATH restringido sin NASM externo, exportación COFF, Excel y reporte. No se realizó instalación limpia en otro Windows; la actualización real desde v1.3.1 fue verificada después de publicar.
 
-**Instalador de esta edición:** [TecNet.Finder.1.4.0.Setup.exe](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.0/TecNet.Finder.1.4.0.Setup.exe) (Windows x64, 57 070 126 bytes). **SHA-256:** `72836DAE6A1BBFD53245A8104B0E4044B0759FBDDDB45CB8713F8871F8DFAA01`.
+**Instalador de esta edición:** [TecNet.Finder.1.4.1.Setup.exe](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.1/TecNet.Finder.1.4.1.Setup.exe) (Windows x64, 71 233 218 bytes). **SHA-256:** `EA16408E2D4790038980B9E18B84BDB84EFFA2BD98A76419F7FC05567CB83F15`.
 
 **Importante:** el ejecutable `TecNetFinder.exe` depende de los archivos de la carpeta `TecNetFinder/_internal`. Para distribuirlo, conserva toda la carpeta o utiliza el instalador; no copies únicamente el EXE.
 
@@ -162,7 +164,7 @@ La carpeta `site/` contiene la página del proyecto y una vista previa con slide
 
 ### Publicación y actualización de la página
 
-La descarga de esta edición se distribuye mediante [GitHub Releases](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0). El instalador de Windows y su SHA-256 se indican en la sección anterior.
+La descarga de esta edición se distribuye mediante [GitHub Releases](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.1).
 
 La página de este repositorio utiliza `site/project-config.json`, `ROADMAP.md` y `site/ROADMAP.md`. El Hub de proyectos es un repositorio independiente y mantiene su propio catálogo, historial y roadmap, sincronizados por separado.
 
@@ -172,4 +174,4 @@ Los archivos `site/index.html`, `site/tecnet-showcase.css` y `site/tecnet-showca
 
 ## Licencia y documentación
 
-NASM se redistribuye con su aviso de licencia en `_internal/Dependencias/NASM/LICENSE.txt`. Consulta `ROADMAP.md` para la evolución del producto. La actualización **v1.4.1 — Native Execution Update** está en desarrollo; el motor y la interfaz han sido validados desde código fuente. La fase 5 verificará la redistribución de LLD y sus avisos de licencia antes de publicar. Components & Setup Update se traslada a v1.4.2. Language Lab y Performance Update mantienen las versiones v1.5.0 y v1.5.1. Las evidencias académicas anteriores permanecen separadas de la nueva entrega.
+NASM y LLD se redistribuyen con sus avisos respectivos. Los avisos adicionales se encuentran en `_internal/AvisosTerceros`. La siguiente actualización es **v1.4.2 — Components & Setup Update**. Language Lab y Performance Update conservan las versiones v1.5.0 y v1.5.1. Las evidencias académicas anteriores permanecen intactas.

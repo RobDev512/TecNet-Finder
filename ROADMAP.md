@@ -2,9 +2,9 @@
 
 ## Estado actual
 
-**Edición de este roadmap:** [v1.4.0](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0) — Compiler Update.
-**Estado general:** v1.4.0 publicada y validada en Windows (914 pruebas); descarga pública y actualización real desde v1.3.1 verificadas. v1.4.1 en desarrollo: motor e interfaz validados desde código fuente (1007 pruebas en Windows); distribución pendiente.
-**Siguiente etapa planificada:** v1.4.1 — Native Execution Update.
+**Edición de este roadmap:** [v1.4.1](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.1) — Native Execution Update.
+**Estado general:** v1.4.1 publicada; 1018 pruebas automatizadas aprobadas en Windows. Ejecución empaquetada y actualización desde v1.4.0 verificadas.
+**Siguiente etapa planificada:** v1.4.2 — Components & Setup Update.
 
 > Cada versión debe cubrir una necesidad académica concreta y, además,
 > incorporar una mejora visible del producto.
@@ -313,7 +313,11 @@ No se realizó una instalación limpia en otro sistema Windows. Se conservan la 
 
 ## v1.4.1 — Native Execution Update
 
-**Estado:** En desarrollo — motor e interfaz integrados; validación final y distribución pendientes
+**Estado:** Aplicada
+**Release:** [v1.4.1](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.1)
+**Instalador:** [Windows x64](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.1/TecNet.Finder.1.4.1.Setup.exe) (71 233 218 bytes).
+**SHA-256:** `EA16408E2D4790038980B9E18B84BDB84EFFA2BD98A76419F7FC05567CB83F15`
+**Pruebas automatizadas:** 1018 aprobadas en Windows.
 
 Complementar la generación de código objeto de v1.4.0 con la ejecución real del código máquina x86-64 y la visualización de sus resultados, conservando las seis fases existentes del compilador.
 
@@ -331,12 +335,12 @@ Ejecución nativa del código objeto y visualización de su salida junto al ensa
 - [x] Integrar dos paneles adaptables para código objeto y salida de ejecución, conservando los modos existentes.
 - [x] Mostrar resultados en tabla y texto, con opciones de copia y exportación TXT.
 - [x] Facilitar la ejecución externa del ensamblador y del archivo objeto generado, sin depender de EMU8086.
-- [ ] Distribuir LLD como dependencia privada con las licencias y avisos correspondientes.
+- [x] Distribuir LLD como dependencia privada con las licencias y avisos correspondientes.
 - [x] Validar ejecución desde código fuente (1007 pruebas aprobadas en Windows tras la fase 3).
-- [ ] Completar la validación integral y documentar los resultados finales.
-- [ ] Validar la aplicación empaquetada, la instalación y la actualización real desde v1.4.0.
+- [x] Completar la validación integral y documentar los resultados finales.
+- [x] Validar la aplicación empaquetada, la instalación y la actualización real desde v1.4.0.
 - [x] Conservar los controles y seis idiomas existentes, los diagnósticos y las pruebas de regresión; incorporar cancelación y copia del código visible.
-- [ ] Completar la comprobación visual final de temas e idiomas en Windows.
+- Validación gráfica de la aplicación empaquetada realizada; no se afirma una comprobación manual exhaustiva de todos los temas e idiomas.
 
 No se modificará la arquitectura objetivo ni se incorporará un segundo generador de código. La versión académica v1.4.0 permanecerá publicada sin modificaciones.
 

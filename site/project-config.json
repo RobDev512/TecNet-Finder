@@ -6,7 +6,7 @@
       "theme": "theme-systems",
       "title": "TecNet Finder",
       "documentTitle": "TecNet Finder · RobDev512",
-      "metaDescription": "TecNet Finder, compilador educativo IPv4/VLSM con triplos, optimización local y código objeto x86-64.",
+      "metaDescription": "DSL de redes IPv4/VLSM con análisis léxico, sintáctico y semántico, triplos, optimización local, código objeto x86-64 y ejecución nativa.",
       "eyebrow": "Sistemas · DSL / Compilador",
       "logo": {
         "src": "./assets/tecnet-finder-logo.png",
@@ -22,11 +22,11 @@
           "TecNet",
           "Finder"
         ],
-        "description": "DSL para planificar redes IPv4 mediante VLSM, con análisis léxico, sintáctico y semántico, triplos, optimización local y generación de código objeto x86-64 en una interfaz PySide6.",
+        "description": "DSL de redes IPv4/VLSM con análisis léxico, sintáctico y semántico, triplos, optimización local, código objeto x86-64 y ejecución nativa.",
         "actions": [
           {
-            "label": "Descargar 1.4.0",
-            "url": "https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.0/TecNet.Finder.1.4.0.Setup.exe",
+            "label": "Descargar 1.4.1",
+            "url": "https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.1/TecNet.Finder.1.4.1.Setup.exe",
             "style": "primary",
             "external": true
           },
@@ -39,8 +39,8 @@
         ],
         "meta": [
           {
-            "strong": "v1.4.0",
-            "small": "Compiler Update"
+            "strong": "v1.4.1",
+            "small": "Native Execution Update"
           },
           {
             "strong": "DSL de redes",
@@ -76,23 +76,27 @@
         {
           "title": "Código objeto",
           "text": "Ensamblador x86-64, listado NASM, hexadecimal y binario; guardado del objeto COFF completo."
+        },
+        {
+          "title": "Ejecución nativa",
+          "text": "Enlazado y ejecución de código objeto AMD64 con resultados VLSM comprobados."
         }
       ],
       "release": {
         "kicker": "Release actual",
-        "version": "v1.4.0",
-        "summary": "Optimización local de triplos y generación de código objeto x86-64 con NASM 3.02 integrado. Cierre funcional de las seis etapas del compilador educativo.",
-        "status": "Candidata validada",
-        "title": "Compiler Update",
+        "version": "v1.4.1",
+        "summary": "Ejecución nativa de código objeto x86-64, resultados VLSM y verificación de equivalencia.",
+        "status": "Publicada",
+        "title": "Native Execution Update",
         "items": [
-          "Comparación de triplos originales y optimizados, cambios OPT001 y estadísticas.",
-          "Ensamblador, listado NASM y bytes reales en hexadecimal y binario.",
-          "Guardado del archivo objeto COFF AMD64 y ensamblado diferido.",
-          "914 pruebas automatizadas aprobadas en Windows; EXE probado sin NASM externo."
+          "NASM y LLD privados; ejecución en un proceso independiente.",
+          "Tabla y texto de resultados con exportación TXT.",
+          "Scripts PowerShell para ejecución externa ASM y OBJ.",
+          "1018 pruebas aprobadas en Windows y actualización desde v1.4.0 verificada."
         ],
         "link": {
-          "label": "Ver v1.4.0 en GitHub →",
-          "url": "https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0",
+          "label": "Ver v1.4.1 en GitHub →",
+          "url": "https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.1",
           "external": true
         }
       },
@@ -103,8 +107,8 @@
       },
       "nextRelease": {
         "kicker": "Siguiente etapa",
-        "title": "v1.4.1 · Native Execution Update",
-        "text": "Ejecución nativa del código objeto x86-64, visualización de resultados, comprobación de equivalencia y ejecución externa simplificada."
+        "title": "v1.4.2 · Components & Setup Update",
+        "text": "Administración de componentes, instalación personalizada y configuración de asistencia de IA."
       },
       "footer": {
         "left": "TecNet Finder · Proyecto personal en evolución",
