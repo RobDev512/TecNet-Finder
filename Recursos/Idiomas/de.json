@@ -560,7 +560,7 @@
     "mantenimiento.estado.descripcion": "Das Ereignisprotokoll ist verfügbar.",
     "mantenimiento.version.titulo": "Aktuelle Version",
     "mantenimiento.actualizacion.titulo": "Neu in dieser Version",
-    "mantenimiento.actualizacion.descripcion": "Optimierung von Tripeln und Erzeugung von x86-64-Objektcode mit integriertem NASM.",
+    "mantenimiento.actualizacion.descripcion": "Native Ausführung von x86-64-Objektcode, VLSM-Ergebnisse und externe Ausführung mit Äquivalenzprüfung.",
     "acerca.titulo": "Über TecNet Finder",
     "acerca.descripcion": "Lern-Compiler für IPv4-Netzwerkanweisungen und VLSM-Berechnungen.",
     "acerca.version_estable": "Stabile Version",

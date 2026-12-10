@@ -561,7 +561,7 @@
     "mantenimiento.estado.descripcion": "El registro de eventos está disponible.",
     "mantenimiento.version.titulo": "Versión actual",
     "mantenimiento.actualizacion.titulo": "Novedades de esta versión",
-    "mantenimiento.actualizacion.descripcion": "Optimización de triplos y generación de código objeto x86-64 con NASM integrado.",
+    "mantenimiento.actualizacion.descripcion": "Ejecución nativa de código objeto x86-64, resultados VLSM y ejecución externa con verificación de equivalencia.",
     "acerca.titulo": "Acerca de TecNet Finder",
     "acerca.descripcion": "Compilador educativo para instrucciones de redes IPv4 y cálculos VLSM.",
     "acerca.version_estable": "Versión estable",

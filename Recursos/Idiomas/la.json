@@ -560,7 +560,7 @@
     "mantenimiento.estado.descripcion": "Acta eventuum praesto sunt.",
     "mantenimiento.version.titulo": "Versio praesens",
     "mantenimiento.actualizacion.titulo": "Nova huius versionis",
-    "mantenimiento.actualizacion.descripcion": "Optimizatio triplicium et generatio codicis obiecti x86-64 per NASM integratum.",
+    "mantenimiento.actualizacion.descripcion": "Exsecutio nativa codicis obiecti x86-64, eventus VLSM et exsecutio externa cum probatione aequivalentiae.",
     "acerca.titulo": "De TecNet Finder",
     "acerca.descripcion": "Compilator didacticus ad praecepta retis IPv4 et computationes VLSM.",
     "acerca.version_estable": "Versio stabilis",

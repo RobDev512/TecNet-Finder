@@ -111,11 +111,11 @@ finally { $env:PATH = $pathAnterior }
 python principal.py
 ```
 
-Los modelos de IA y Ollama son **opcionales** para el compilador. NASM genera el objeto; LLD es necesario para la ejecución nativa de v1.4.1. La rama de desarrollo localiza LLD en una ruta explícita, PATH o la instalación habitual de LLVM. La futura distribución deberá incluir LLD privado, sus licencias y dependencias correspondientes. Los scripts externos requieren herramientas propias y Python x64; no dependen de una instancia abierta de TecNet Finder.
+Los modelos de IA y Ollama son **opcionales** para el compilador. NASM genera el objeto; LLD es necesario para la ejecución nativa de v1.4.1. La rama de desarrollo localiza LLD en una ruta explícita, PATH o la instalación habitual de LLVM. La candidata incluye LLD privado y sus avisos; la validación de la distribución y de las licencias adicionales está pendiente. Los scripts externos requieren herramientas propias y Python x64; no dependen de una instancia abierta de TecNet Finder.
 
 ## Crear EXE e instalador en Windows
 
-**Procedimiento histórico de v1.4.0.** La incorporación de LLD privado, los metadatos v1.4.1 y la validación del ejecutable congelado e instalador pertenecen a la fase 5; estos comandos no constituyen un procedimiento de publicación de v1.4.1.
+**Construcción de la candidata v1.4.1 (no publicada).** Se conserva v1.4.0 como versión pública hasta validar el EXE, el instalador y la actualización. La preparación de LLD fija la copia local probada; antes de distribuir se debe confirmar su procedencia y los avisos de licencia de terceros.
 
 Requiere **Python 3.11, PyInstaller e Inno Setup 6 o 7**. El empaquetado utiliza los archivos de `Empaquetado/`:
 
@@ -123,17 +123,19 @@ Requiere **Python 3.11, PyInstaller e Inno Setup 6 o 7**. El empaquetado utiliza
 - `TecNetFinder.iss`: configuración de Inno Setup para crear el instalador.
 - `version_info.txt`: metadatos de versión del EXE.
 - `preparar_nasm.py`: verifica el paquete oficial de NASM y extrae el ejecutable y su licencia.
+- `preparar_lld.py`: fija LLD 23.1.7 por SHA-256 y prepara sus avisos; `--obtener` requiere LLVM instalado y acceso a las fuentes oficiales.
 
 Descarga el [ZIP oficial NASM 3.02 Win64](https://www.nasm.us/pub/nasm/releasebuilds/3.02/win64/nasm-3.02-win64.zip) como `Dependencias/NASM/nasm-3.02-win64.zip` (SHA-256 `161d0bfaff53c2f9e9f3e69fd0672323ebabafd1268976a5cec11be92a19aee7`). El archivo `.spec` exige ese paquete verificado y añade `nasm.exe` y `LICENSE.txt` a `_internal/Dependencias/NASM`. Los binarios locales no se versionan en Git.
 
 Desde la raíz del proyecto, prepara NASM, ejecuta las pruebas y compila fuera de OneDrive:
 
 ```powershell
-$build = "$HOME\Downloads\TNF-Build-v1.4.0"
+$build = "$HOME\Downloads\TNF-Build-v1.4.1"
 python Empaquetado/preparar_nasm.py
 if ($LASTEXITCODE -ne 0) { throw "No se pudo preparar NASM." }
-python -X faulthandler -m pytest -q
-Write-Host "Codigo de salida: $LASTEXITCODE"
+python Empaquetado/preparar_lld.py --obtener
+if ($LASTEXITCODE -ne 0) { throw "No se pudo preparar LLD." }
+# Ejecuta primero la regresión con NASM y LLD en PATH temporal (sección anterior).
 python -m PyInstaller --noconfirm --clean --workpath "$build\build" --distpath "$build\dist" ".\Empaquetado\TecNetFinder.spec"
 Write-Host "Codigo de salida: $LASTEXITCODE"
 ```

@@ -1,5 +1,5 @@
 ﻿#define MyAppName "TecNet Finder"
-#define MyAppVersion "1.4.0"
+#define MyAppVersion "1.4.1"
 #define MyAppPublisher "RobDev512"
 #define MyAppExeName "TecNetFinder.exe"
 
@@ -11,6 +11,7 @@
 #endif
 
 [Setup]
+InfoBeforeFile={#MyAppFilesDir}\_internal\AvisosTerceros\LEEME.txt
 AppId={{E97A8C8D-5D55-4B75-9A54-0E9E11417E64}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
@@ -43,3 +44,14 @@ Name: "{autodesktop}\TecNet Finder"; Filename: "{app}\{#MyAppExeName}"; Tasks: d
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Abrir TecNet Finder"; Flags: nowait postinstall skipifsilent
+
+[InstallDelete]
+Type: files; Name: "{app}\_internal\PySide6\Qt6Pdf.dll"
+Type: files; Name: "{app}\_internal\PySide6\Qt6Qml.dll"
+Type: files; Name: "{app}\_internal\PySide6\Qt6QmlMeta.dll"
+Type: files; Name: "{app}\_internal\PySide6\Qt6QmlModels.dll"
+Type: files; Name: "{app}\_internal\PySide6\Qt6QmlWorkerScript.dll"
+Type: files; Name: "{app}\_internal\PySide6\Qt6Quick.dll"
+Type: files; Name: "{app}\_internal\PySide6\Qt6VirtualKeyboard.dll"
+Type: files; Name: "{app}\_internal\PySide6\plugins\imageformats\qpdf.dll"
+Type: files; Name: "{app}\_internal\PySide6\plugins\platforminputcontexts\qtvirtualkeyboardplugin.dll"

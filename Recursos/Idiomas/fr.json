@@ -560,7 +560,7 @@
     "mantenimiento.estado.descripcion": "Le journal des événements est disponible.",
     "mantenimiento.version.titulo": "Version actuelle",
     "mantenimiento.actualizacion.titulo": "Nouveautés de cette version",
-    "mantenimiento.actualizacion.descripcion": "Optimisation des triplets et génération de code objet x86-64 avec NASM intégré.",
+    "mantenimiento.actualizacion.descripcion": "Exécution native du code objet x86-64, résultats VLSM et exécution externe avec vérification de l’équivalence.",
     "acerca.titulo": "À propos de TecNet Finder",
     "acerca.descripcion": "Compilateur pédagogique pour les instructions réseau IPv4 et les calculs VLSM.",
     "acerca.version_estable": "Version stable",

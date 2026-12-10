@@ -25,6 +25,9 @@ Dependencias/Ollama/
 # Paquete oficial de NASM para construir el instalador
 Dependencias/NASM/
 
+# Enlazador privado y avisos obtenidos para el empaquetado
+Dependencias/LLD/
+
 # Archivos temporales
 *.tmp
 *.log
