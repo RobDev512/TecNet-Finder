@@ -44,3 +44,5 @@ respaldo_*.zip
 
 # Preferencias de la aplicación
 TecNetFinder-preferencias.json
+# Recorridos locales de CodeTour
+/.tours/
