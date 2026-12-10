@@ -15,6 +15,13 @@
 
 import sys  # Proporciona los argumentos del proceso y permite devolver el código final de ejecución.
 
+# El proceso auxiliar debe entrar antes de importar Qt o iniciar la instancia única.
+if __name__ == "__main__" and sys.argv[1:2] == ["--ejecucion-nativa"]:
+    from Motor.compilacion.ejecutor_nativo import main as ejecutar_auxiliar
+
+    raise SystemExit(ejecutar_auxiliar(sys.argv[2:]))
+
+
 from PySide6.QtNetwork import QLocalServer, QLocalSocket  # Impide abrir instancias duplicadas y comunica la solicitud de activación.
 from PySide6.QtWidgets import QApplication, QMessageBox  # Prepara la aplicación gráfica y los avisos importantes.
 
