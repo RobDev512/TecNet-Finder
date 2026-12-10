@@ -3,7 +3,7 @@
 ## Estado actual
 
 **Edición de este roadmap:** [v1.4.0](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0) — Compiler Update.
-**Estado general:** v1.4.0 publicada y validada en Windows (914 pruebas); descarga pública y actualización real desde v1.3.1 verificadas. v1.4.1 en desarrollo.
+**Estado general:** v1.4.0 publicada y validada en Windows (914 pruebas); descarga pública y actualización real desde v1.3.1 verificadas. v1.4.1 en desarrollo: motor e interfaz validados desde código fuente (1007 pruebas en Windows); distribución pendiente.
 **Siguiente etapa planificada:** v1.4.1 — Native Execution Update.
 
 > Cada versión debe cubrir una necesidad académica concreta y, además,
@@ -313,7 +313,7 @@ No se realizó una instalación limpia en otro sistema Windows. Se conservan la 
 
 ## v1.4.1 — Native Execution Update
 
-**Estado:** En desarrollo
+**Estado:** En desarrollo — motor e interfaz integrados; validación final y distribución pendientes
 
 Complementar la generación de código objeto de v1.4.0 con la ejecución real del código máquina x86-64 y la visualización de sus resultados, conservando las seis fases existentes del compilador.
 
@@ -323,17 +323,20 @@ Ejecución nativa del código objeto y visualización de su salida junto al ensa
 
 ### Objetivos
 
-- [ ] Reutilizar el objeto COFF AMD64 generado mediante NASM.
-- [ ] Enlazar una DLL temporal mediante LLD y ejecutar la función `tnf_calcular_vlsm` mediante ctypes.
-- [ ] Aislar la ejecución en un subproceso, gestionar tiempos máximos, errores y archivos temporales.
-- [ ] Recuperar los resultados directamente del búfer escrito por el código máquina.
-- [ ] Comprobar la equivalencia de los resultados nativos con el intérprete de triplos.
-- [ ] Integrar dos paneles adaptables para código objeto y salida de ejecución, conservando los modos existentes.
-- [ ] Mostrar resultados en tabla y texto, con opciones de copia y exportación TXT.
-- [ ] Facilitar la ejecución externa del ensamblador y del archivo objeto generado, sin depender de EMU8086.
+- [x] Reutilizar el objeto COFF AMD64 generado mediante NASM.
+- [x] Enlazar una DLL temporal mediante LLD y ejecutar la función `tnf_calcular_vlsm` mediante ctypes.
+- [x] Aislar la ejecución en un subproceso, gestionar tiempos máximos, errores y archivos temporales.
+- [x] Recuperar los resultados directamente del búfer escrito por el código máquina.
+- [x] Comprobar la equivalencia de los resultados nativos con el intérprete de triplos.
+- [x] Integrar dos paneles adaptables para código objeto y salida de ejecución, conservando los modos existentes.
+- [x] Mostrar resultados en tabla y texto, con opciones de copia y exportación TXT.
+- [x] Facilitar la ejecución externa del ensamblador y del archivo objeto generado, sin depender de EMU8086.
 - [ ] Distribuir LLD como dependencia privada con las licencias y avisos correspondientes.
-- [ ] Validar la ejecución desde el código fuente, la aplicación empaquetada y la instalación final.
-- [ ] Conservar los temas, idiomas, diagnósticos y pruebas de regresión existentes.
+- [x] Validar ejecución desde código fuente (1007 pruebas aprobadas en Windows tras la fase 3).
+- [ ] Completar la validación integral y documentar los resultados finales.
+- [ ] Validar la aplicación empaquetada, la instalación y la actualización real desde v1.4.0.
+- [x] Conservar los controles y seis idiomas existentes, los diagnósticos y las pruebas de regresión; incorporar cancelación y copia del código visible.
+- [ ] Completar la comprobación visual final de temas e idiomas en Windows.
 
 No se modificará la arquitectura objetivo ni se incorporará un segundo generador de código. La versión académica v1.4.0 permanecerá publicada sin modificaciones.
 

@@ -2,9 +2,21 @@
 
 **TecNet Finder** es una aplicación de escritorio en Python y PySide6 que utiliza un lenguaje específico de dominio (DSL) para analizar instrucciones de redes IPv4 y calcular subredes mediante VLSM.
 
-**Versión de esta edición:** [v1.4.0 — Compiler Update](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0). Cierre funcional de las Unidades 3 y 4 de Lenguajes y Autómatas II: optimización local de triplos y generación de código objeto x86-64.
+**Última versión estable:** [v1.4.0 — Compiler Update](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0). Cierre funcional de las Unidades 3 y 4 de Lenguajes y Autómatas II: optimización local de triplos y generación de código objeto x86-64.
 
 La [v1.3.0 — Intermediate Code Update](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.0) incorporó el código intermedio. La [v1.3.1 — Update & Maintenance](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.3.1) añadió el sistema de actualizaciones. Ambas versiones se conservan en el historial.
+
+## v1.4.1 — Native Execution Update (en desarrollo)
+
+La rama `feature/v1.4.1-native-execution` incorpora ejecución nativa real del código objeto, sin cambiar el DSL ni sus seis fases. No es todavía una publicación instalable. La versión estable y sus enlaces siguen siendo v1.4.0.
+
+- **Fases posteriores → Código objeto:** panel de código y panel de salida con divisor ajustable; se apilan cuando el ancho no permite ambos paneles.
+- Ejecución explícita, asíncrona y cancelable del COFF AMD64 existente, enlazado como DLL temporal mediante LLVM/LLD.
+- Resultados VLSM recuperados del búfer nativo y comprobados contra el intérprete de triplos. Tabla y texto, copia, exportación TXT y tres opciones de copia para uso externo.
+- Validación de vigencia del objeto, recuperación parcial de bloques válidos, errores controlados y limpieza de temporales.
+- Línea base de desarrollo tras la fase 3: **1007 pruebas aprobadas en Windows**, sin fallos ni omisiones (commit `7af1bb2`). Pendientes la validación de la fase 4 y el empaquetado, instalación y actualización de la fase 5.
+
+Consulta [Ejecución nativa: arquitectura, uso y validación](Documentacion/Ejecucion_Nativa.md) para el contrato ABI, los procedimientos y los límites de la funcionalidad.
 
 ## Novedades de v1.4.0
 
@@ -61,9 +73,9 @@ La representación intermedia **no es un programa ensamblador ni una pila**: sus
 
 Para una red con tres solicitudes (50, 30 y 10 hosts), el código pasa de 22 a 10 triplos: se eliminan 12 instrucciones (54,55 %). No se añaden operaciones artificiales ni se altera el DSL para demostrar otros tipos de optimización.
 
-`Compilador/generador_codigo_objeto.py` traduce los triplos optimizados a ensamblador NASM para Windows x64. La función `tnf_calcular_vlsm` recibe un búfer de salida y su capacidad; cada registro contiene cuatro enteros de 32 bits (red, broadcast, prefijo y hosts solicitados). `Motor/compilacion/ensamblador_objeto.py` genera el objeto COFF y el listado, y `codigo_objeto.py` extrae los bytes reales de `.text`. El `.obj` es un archivo enlazable, no un EXE autónomo; la aplicación no ejecuta directamente el código generado.
+`Compilador/generador_codigo_objeto.py` traduce los triplos optimizados a ensamblador NASM para Windows x64. La función `tnf_calcular_vlsm` recibe un búfer de salida y su capacidad; cada registro contiene cuatro enteros de 32 bits (red, broadcast, prefijo y hosts solicitados). `Motor/compilacion/ensamblador_objeto.py` genera el objeto COFF y el listado, y `codigo_objeto.py` extrae los bytes reales de `.text`. El `.obj` es un archivo enlazable, no un EXE autónomo. En v1.4.0 la aplicación no ejecutaba el código generado desde la interfaz. En la rama v1.4.1 se enlaza como DLL temporal y se invoca la función exportada en un subproceso; la interfaz no carga directamente la DLL.
 
-El flujo conserva los resultados anteriores si falla una fase técnica posterior. Los visores están en **Fases posteriores → Optimización / Código objeto**. Copiar toma la representación visible; Guardar conserva el objeto completo aunque se filtre una línea. Editar el código invalida las salidas anteriores.
+El flujo conserva los resultados anteriores si falla una fase técnica posterior. Los visores están en **Fases posteriores → Optimización / Código objeto**. En v1.4.1, la acción **Copiar código visible para uso externo** y el menú contextual permiten copiar la representación visible; Guardar conserva el objeto completo aunque se filtre una línea. Los scripts externos ASM y OBJ utilizan el programa completo. Editar el código invalida las salidas anteriores y solicita cancelar cualquier ejecución en curso.
 
 ## Funcionalidad actual
 
@@ -81,17 +93,29 @@ El flujo conserva los resultados anteriores si falla una fase técnica posterior
 
 ## Ejecutar desde código fuente
 
-Con Python 3.11 y las dependencias instaladas, y NASM disponible en el PATH de desarrollo (se utilizó 3.02):
+Con Python 3.11 x64 en Windows y las dependencias instaladas, NASM 3.02 y LLVM/LLD (se utilizó 23.1.7) disponibles para desarrollo:
 
 ```powershell
 python -m pip install -r requirements-build.txt
-python -m pytest -q
+$pathAnterior = $env:PATH
+try {
+    $nasm = python -c "from Motor.compilacion.ensamblador_objeto import EnsambladorObjeto; print(EnsambladorObjeto().resolver_ejecutable())"
+    if ($LASTEXITCODE -ne 0) { throw "NASM no disponible." }
+    $lld = python -c "from Motor.compilacion.enlazador_objeto import EnlazadorObjeto; print(EnlazadorObjeto().resolver_ejecutable())"
+    if ($LASTEXITCODE -ne 0) { throw "LLD no disponible." }
+    $env:PATH = "$(Split-Path -Parent $nasm);$(Split-Path -Parent $lld);$pathAnterior"
+    python -X faulthandler -m pytest -q -rs
+    if ($LASTEXITCODE -ne 0) { throw "Regresion fallida." }
+}
+finally { $env:PATH = $pathAnterior }
 python principal.py
 ```
 
-Los modelos de IA y Ollama son **opcionales** para el compilador. NASM es necesario para generar el objeto; LLVM (`lld-link`) es una herramienta de desarrollo para las pruebas de ejecución nativa en Windows, no un requisito de la aplicación instalada.
+Los modelos de IA y Ollama son **opcionales** para el compilador. NASM genera el objeto; LLD es necesario para la ejecución nativa de v1.4.1. La rama de desarrollo localiza LLD en una ruta explícita, PATH o la instalación habitual de LLVM. La futura distribución deberá incluir LLD privado, sus licencias y dependencias correspondientes. Los scripts externos requieren herramientas propias y Python x64; no dependen de una instancia abierta de TecNet Finder.
 
 ## Crear EXE e instalador en Windows
+
+**Procedimiento histórico de v1.4.0.** La incorporación de LLD privado, los metadatos v1.4.1 y la validación del ejecutable congelado e instalador pertenecen a la fase 5; estos comandos no constituyen un procedimiento de publicación de v1.4.1.
 
 Requiere **Python 3.11, PyInstaller e Inno Setup 6 o 7**. El empaquetado utiliza los archivos de `Empaquetado/`:
 
@@ -146,4 +170,4 @@ Los archivos `site/index.html`, `site/tecnet-showcase.css` y `site/tecnet-showca
 
 ## Licencia y documentación
 
-NASM se redistribuye con su aviso de licencia en `_internal/Dependencias/NASM/LICENSE.txt`. Consulta `ROADMAP.md` para la evolución del producto. La siguiente etapa planificada es **v1.4.1 — Native Execution Update**, con ejecución nativa del código objeto y visualización de sus resultados. Components & Setup Update se traslada a v1.4.2. Language Lab y Performance Update mantienen las versiones v1.5.0 y v1.5.1. Las evidencias académicas anteriores permanecen separadas de la nueva entrega.
+NASM se redistribuye con su aviso de licencia en `_internal/Dependencias/NASM/LICENSE.txt`. Consulta `ROADMAP.md` para la evolución del producto. La actualización **v1.4.1 — Native Execution Update** está en desarrollo; el motor y la interfaz han sido validados desde código fuente. La fase 5 verificará la redistribución de LLD y sus avisos de licencia antes de publicar. Components & Setup Update se traslada a v1.4.2. Language Lab y Performance Update mantienen las versiones v1.5.0 y v1.5.1. Las evidencias académicas anteriores permanecen separadas de la nueva entrega.
