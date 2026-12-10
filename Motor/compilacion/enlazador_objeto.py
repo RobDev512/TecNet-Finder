@@ -18,8 +18,9 @@ class ErrorEnlazado(RuntimeError):
 class EnlazadorObjeto:
     """Convierte un objeto COFF AMD64 en una DLL enlazada."""
 
-    def __init__(self, ejecutable: str | Path | None = None):
+    def __init__(self, ejecutable: str | Path | None = None, *, ejecutar_proceso=None):
         # Permite indicar un enlazador específico en desarrollo y pruebas.
+        self._ejecutar_proceso = ejecutar_proceso
         self.ejecutable = ejecutable
 
     def resolver_ejecutable(self) -> str:
@@ -125,7 +126,7 @@ class EnlazadorObjeto:
             ruta_objeto.write_bytes(objeto)
 
             # Construir una DLL con la función nativa exportada.
-            proceso = subprocess.run(
+            proceso = (self._ejecutar_proceso or subprocess.run)(
                 [
                     ejecutable,
                     "/dll",

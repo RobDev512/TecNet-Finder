@@ -41,7 +41,9 @@ class ServicioEjecucionNativa:
     def __init__(
         self,
         enlazador: EnlazadorObjeto | None = None,
+        *, ejecutar_proceso=None,
     ):
+        self._ejecutar_proceso = ejecutar_proceso
         # Permite sustituir el enlazador durante las pruebas.
         self.enlazador = (
             enlazador
@@ -255,7 +257,7 @@ class ServicioEjecucionNativa:
                 )
 
                 # El proceso principal nunca carga la DLL.
-                proceso = subprocess.run(
+                proceso = (self._ejecutar_proceso or subprocess.run)(
                     comando,
                     cwd=directorio,
                     capture_output=True,

@@ -608,8 +608,9 @@ class PanelResultados(QTabWidget):  # Organiza el área central de resultados de
         self.visor_optimizacion = VisorOptimizacion()  # Construye el visor de optimización que ocupará la segunda pestaña posterior.
         self.visor_codigo_objeto = VisorCodigoObjeto()  # Construye el visor de código objeto y sus controles de representación.
         self._aplicar_icono(self.visor_optimizacion.boton_copiar, "Copiar.png")  # Asigna al botón de copia de optimización el icono compartido por la aplicación.
-        self._aplicar_icono(self.visor_codigo_objeto.boton_copiar, "Copiar.png")  # Asigna al botón de copia de código objeto el mismo icono oficial.
         self._aplicar_icono(self.visor_codigo_objeto.boton_guardar, "Guardar.png")  # Asigna al botón de guardado el icono que identifica la exportación del objeto.
+        self._aplicar_icono(self.visor_codigo_objeto.visor_ejecucion.boton_copiar, "Copiar.png")
+        self._aplicar_icono(self.visor_codigo_objeto.visor_ejecucion.boton_guardar, "Guardar.png")
 
         pestanas.addTab(self.visor_triplos, "Código intermedio")  # Añade la representación intermedia original como primera pestaña.
         pestanas.addTab(self.visor_optimizacion, "Optimización")  # Añade el visor de triplos optimizados a las fases posteriores.

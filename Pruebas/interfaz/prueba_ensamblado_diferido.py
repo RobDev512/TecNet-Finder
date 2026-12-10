@@ -109,7 +109,7 @@ def prueba_fallo_diferido_conserva_ensamblador(ensamblado_lento):  # Define el c
     visor = v.panel_resultados.visor_codigo_objeto  # Establece visor con v.panel_resultados.visor_codigo_objeto para preparar o registrar el estado de prueba.
     assert r.codigo_objeto is None and not r.ensamblado_pendiente  # Comprueba que resultado del ensamblado de r sea exactamente None (ausente) y que no se cumpla indicador de ensamblado pendiente de r.
     assert r.fallo_etapa_posterior.etapa == "ensamblado"  # Comprueba que etapa de fallo técnico de una fase posterior de r sea igual a 'ensamblado'.
-    assert visor.boton_copiar.isEnabled() and not visor.boton_guardar.isEnabled()  # Comprueba que estado habilitado de botón de copiar de visor sea verdadero y que no se cumpla estado habilitado de botón de guardar de visor.
+    assert visor.accion_copiar.isEnabled() and not visor.boton_guardar.isEnabled()  # Comprueba que estado habilitado de botón de copiar de visor sea verdadero y que no se cumpla estado habilitado de botón de guardar de visor.
     assert "Fallo NASM simulado" in visor.etiqueta_estado.text()  # Comprueba que 'Fallo NASM simulado' esté contenido en texto visible de etiqueta de estado de visor.
 
 

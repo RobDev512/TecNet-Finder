@@ -291,6 +291,11 @@ class AplicadorTemaComponentes(QWidget):  # Actúa como auxiliar persistente vin
             ruta = resolver_icono_tema(nombre, self.tema_id)  # Resuelve el icono mediante la ubicación central sin depender de PanelResultados.
             if ruta.exists(): boton.setIcon(QIcon(str(ruta)))  # Sustituye únicamente el gráfico.
 
+        objeto = getattr(panel, "visor_codigo_objeto", None)
+        ejecucion = getattr(objeto, "visor_ejecucion", None)
+        if ejecucion is not None:
+            ejecucion.aplicar_tema(self.paleta)
+
         visor = getattr(panel, "visor_arbol", None)  # Recupera el visor gráfico.
         if visor is not None:
             ruta_guardar = resolver_icono_tema("Guardar.png", self.tema_id)  # Obtiene la variante adecuada del icono Guardar mediante el resolvedor central.

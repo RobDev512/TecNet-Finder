@@ -50,11 +50,12 @@ def prueba_paneles_y_botones(panel):  # Define el caso de prueba: paneles y boto
     assert len(r.codigo_intermedio.triplos) == 30  # Comprueba que el número de elementos de secuencia de triplos de código intermedio original de r sea igual a 30.
     assert "OPT001" in "\n".join(opt.comprobaciones.values())  # Comprueba que 'OPT001' esté contenido en '\n'.join(opt.comprobaciones.values()).
     assert "Eliminados: 16" in opt.resumen.text()  # Comprueba que 'Eliminados: 16' esté contenido en texto visible de resumen de estadísticas de opt.
-    for boton in (opt.boton_copiar, obj.boton_copiar, obj.boton_guardar):  # Recorre (opt.boton_copiar, obj.boton_copiar, obj.boton_guardar) y asigna cada elemento a boton.
+    for boton in (opt.boton_copiar, obj.boton_guardar):  # Recorre (opt.boton_copiar, obj.boton_guardar) y asigna cada elemento a boton.
         assert boton.isEnabled() and boton.text() == ""  # Comprueba que estado habilitado de boton sea verdadero y que texto visible de boton sea igual a ''.
         assert boton.width() == boton.height() == 32  # Comprueba que anchura de boton sea igual a altura de boton sea igual a 32.
         assert boton.objectName() == "BotonFlotantePanel"  # Comprueba que identificador de objeto Qt de boton sea igual a 'BotonFlotantePanel'.
         assert not boton.icon().isNull()  # Comprueba que no se cumpla estado nulo de icono de boton.
+    assert obj.accion_copiar.isEnabled() and obj.accion_copiar.text()
     assert obj.boton_guardar.property("recurso_tema") == "Guardar.png"  # Comprueba que obj.boton_guardar.property('recurso_tema') sea igual a 'Guardar.png'.
 
 
@@ -77,7 +78,7 @@ def prueba_codigo_objeto_copia_y_guarda_completo(panel, tmp_path):  # Define el 
     assert obj.campo_fuente.text() == FUENTE.splitlines()[1]  # Comprueba que texto visible de campo de fuente de obj sea igual a líneas de FUENTE en el índice 1.
     assert "0x0A000000" in obj.texto.toPlainText()  # Comprueba que '0x0A000000' esté contenido en texto plano de obj.texto.
     assert "0xC0A80100" not in obj.texto.toPlainText()  # Comprueba que '0xC0A80100' no esté contenido en texto plano de obj.texto.
-    obj.boton_copiar.click()  # Simula la pulsación de obj.boton_copiar para activar su acción conectada.
+    obj.accion_copiar.trigger()  # Simula la pulsación de obj.accion_copiar para activar su acción conectada.
     assert QApplication.clipboard().text() == obj.texto.toPlainText()  # Comprueba que texto visible de portapapeles de QApplication sea igual a texto plano de obj.texto.
     destino = tmp_path / "programa.obj"  # Establece destino con tmp_path / 'programa.obj' para preparar o registrar el estado de prueba.
     obj.guardar_objeto(destino)  # Exporta todos los bytes del COFF a destino mediante el visor.
@@ -93,7 +94,7 @@ def prueba_codigo_objeto_copia_y_guarda_completo(panel, tmp_path):  # Define el 
 def prueba_fallo_nasm_conserva_asm(panel):  # Define el caso de prueba: fallo nasm conserva asm.
     cargar(panel, fallo=True)  # Invoca cargar con panel, fallo=True.
     obj = panel.visor_codigo_objeto  # Establece obj con panel.visor_codigo_objeto para preparar o registrar el estado de prueba.
-    assert obj.boton_copiar.isEnabled()  # Comprueba que estado habilitado de botón de copiar de obj sea verdadero.
+    assert obj.accion_copiar.isEnabled()  # Comprueba que estado habilitado de botón de copiar de obj sea verdadero.
     assert not obj.boton_guardar.isEnabled()  # Comprueba que no se cumpla estado habilitado de botón de guardar de obj.
     assert "NASM no disponible" in obj.etiqueta_estado.text()  # Comprueba que 'NASM no disponible' esté contenido en texto visible de etiqueta de estado de obj.
     assert panel.visor_optimizacion.boton_copiar.isEnabled()  # Comprueba que estado habilitado de botón de copiar de visor de optimización de panel sea verdadero.
@@ -152,7 +153,7 @@ def prueba_presentacion_mayusculas_sin_modificar_objeto(panel, tmp_path):  # Def
     assert "MOV R9D, 64" in obj.texto.toPlainText()  # Comprueba que 'MOV R9D, 64' esté contenido en texto plano de obj.texto.
     assert "JNZ .error_red" in obj.texto.toPlainText()  # Comprueba que 'JNZ .error_red' esté contenido en texto plano de obj.texto.
     assert "mov r9d, 64" in r.ensamblador  # Comprueba que 'mov r9d, 64' esté contenido en texto ensamblador de r.
-    obj.boton_copiar.click()  # Simula la pulsación de obj.boton_copiar para activar su acción conectada.
+    obj.accion_copiar.trigger()  # Simula la pulsación de obj.accion_copiar para activar su acción conectada.
     assert QApplication.clipboard().text() == obj.texto.toPlainText()  # Comprueba que texto visible de portapapeles de QApplication sea igual a texto plano de obj.texto.
     destino = tmp_path / "mayusculas.obj"  # Establece destino con tmp_path / 'mayusculas.obj' para preparar o registrar el estado de prueba.
     obj.guardar_objeto(destino)  # Exporta todos los bytes del COFF a destino mediante el visor.

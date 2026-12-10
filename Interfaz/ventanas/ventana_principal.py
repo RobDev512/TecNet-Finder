@@ -1053,6 +1053,7 @@ class VentanaPrincipal(QMainWindow):  # Construye TecNet Finder y administra sus
     def closeEvent(self, evento) -> None:  # Reproduce la animación final antes de permitir realmente el cierre.
         coordinador = getattr(self, "coordinador_actualizaciones", None)
         if self.cierre_autorizado:  # Comprueba si la animación ya terminó y esta es la segunda solicitud.
+            self.panel_resultados.visor_codigo_objeto.visor_ejecucion.invalidar()
             self._consulta_ensamblado.stop()  # Detiene la consulta de NASM durante el cierre definitivo de la ventana.
             self._trabajo_ensamblado = None  # Descarta la asociación con el resultado sin forzar la terminación del trabajador.
             evento.accept()  # Permite que Qt cierre definitivamente TecNet Finder.
