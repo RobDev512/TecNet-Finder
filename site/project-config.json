@@ -103,8 +103,8 @@
       },
       "nextRelease": {
         "kicker": "Siguiente etapa",
-        "title": "v1.4.1 · Components & Setup Update",
-        "text": "Instalación básica, completa o personalizada; gestión de componentes, reparación y opciones de asistencia de IA local y por API."
+        "title": "v1.4.1 · Native Execution Update",
+        "text": "Ejecución nativa del código objeto x86-64, visualización de resultados, comprobación de equivalencia y ejecución externa simplificada."
       },
       "footer": {
         "left": "TecNet Finder · Proyecto personal en evolución",

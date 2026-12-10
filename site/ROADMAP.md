@@ -3,8 +3,8 @@
 ## Estado actual
 
 **Edición de este roadmap:** [v1.4.0](https://github.com/RobDev512/TecNet-Finder/releases/tag/v1.4.0) — Compiler Update.
-**Estado general:** candidata construida y validada en Windows (914 pruebas); publicación y actualización real desde v1.3.1 pendientes al preparar esta documentación.
-**Siguiente etapa planificada:** v1.4.1 — Components & Setup Update.
+**Estado general:** v1.4.0 publicada y validada en Windows (914 pruebas); descarga pública y actualización real desde v1.3.1 verificadas. v1.4.1 en desarrollo.
+**Siguiente etapa planificada:** v1.4.1 — Native Execution Update.
 
 > Cada versión debe cubrir una necesidad académica concreta y, además,
 > incorporar una mejora visible del producto.
@@ -305,15 +305,43 @@ Visor del proceso completo: triplos originales, optimizados y código objeto res
 - [x] Casos límite IPv4, equivalencia matemática independiente, múltiples redes y programas extensos.
 - [x] Interfaz en seis idiomas, documentación de código y corrección del ciclo de vida de ventanas en pruebas.
 - [x] PyInstaller e Inno Setup con salida 0, EXE con PATH restringido y exportaciones OBJ, Excel y reporte verificados.
-- [ ] Publicar la release y verificar la descarga pública y la actualización real desde v1.3.1.
+- [x] Release publicada el 5 de diciembre de 2026; descarga pública, SHA-256 y actualización real desde v1.3.1 verificados.
 
 No se realizó una instalación limpia en otro sistema Windows. Se conservan la gramática, los análisis previos, los diagnósticos, VLSM y la IA local.
 
 ---
 
-## v1.4.1 — Components & Setup Update
+## v1.4.1 — Native Execution Update
 
-**Estado:** Siguiente
+**Estado:** En desarrollo
+
+Complementar la generación de código objeto de v1.4.0 con la ejecución real del código máquina x86-64 y la visualización de sus resultados, conservando las seis fases existentes del compilador.
+
+### Función estrella
+
+Ejecución nativa del código objeto y visualización de su salida junto al ensamblador generado.
+
+### Objetivos
+
+- [ ] Reutilizar el objeto COFF AMD64 generado mediante NASM.
+- [ ] Enlazar una DLL temporal mediante LLD y ejecutar la función `tnf_calcular_vlsm` mediante ctypes.
+- [ ] Aislar la ejecución en un subproceso, gestionar tiempos máximos, errores y archivos temporales.
+- [ ] Recuperar los resultados directamente del búfer escrito por el código máquina.
+- [ ] Comprobar la equivalencia de los resultados nativos con el intérprete de triplos.
+- [ ] Integrar dos paneles adaptables para código objeto y salida de ejecución, conservando los modos existentes.
+- [ ] Mostrar resultados en tabla y texto, con opciones de copia y exportación TXT.
+- [ ] Facilitar la ejecución externa del ensamblador y del archivo objeto generado, sin depender de EMU8086.
+- [ ] Distribuir LLD como dependencia privada con las licencias y avisos correspondientes.
+- [ ] Validar la ejecución desde el código fuente, la aplicación empaquetada y la instalación final.
+- [ ] Conservar los temas, idiomas, diagnósticos y pruebas de regresión existentes.
+
+No se modificará la arquitectura objetivo ni se incorporará un segundo generador de código. La versión académica v1.4.0 permanecerá publicada sin modificaciones.
+
+---
+
+## v1.4.2 — Components & Setup Update
+
+**Estado:** Pendiente
 
 Complementar la distribución y administración de componentes sin modificar el DSL.
 
@@ -328,6 +356,8 @@ Instalación personalizada y administrador de componentes.
 - Reparación y administración de componentes desde Configuración; información de versiones, espacio y licencias.
 - Evaluar opciones optativas de asistencia mediante Gemini, GPT y Claude por API, además de la IA local existente.
 - Consentimiento para uso de Internet, almacenamiento seguro de claves y aviso de costos propios de cada API. No incluir credenciales en el repositorio ni exigir servicios de nube para compilar.
+- Renderizado seguro de Markdown en las notas de actualización, con formato y desplazamiento vertical.
+- Evaluar la personalización visual del instalador mediante Inno Setup, conservando su motor de instalación.
 
 ---
 
@@ -591,7 +621,7 @@ TecNet Finder utiliza una convención propia de numeración inspirada en SemVer.
 - `x.0.0`: nueva generación del lenguaje o cambios fundamentales.
 - `x.y.0`: nueva etapa funcional importante.
 - `x.y.1`: ampliación complementaria de la etapa.
-- `x.y.2` y posteriores: estabilización y correcciones adicionales.
+- `x.y.2` y posteriores: ampliaciones complementarias, estabilización y correcciones adicionales.
 
 Esta convención permite organizar las ampliaciones del proyecto,
 aunque no corresponde estrictamente al versionado semántico estándar.
@@ -599,12 +629,13 @@ aunque no corresponde estrictamente al versionado semántico estándar.
 ## Etapas de evolución
 
 - Hasta v1.4.0: consolidación académica de Lenguajes y Autómatas II.
-- Desde v1.4.1 hasta v1.9.1: ampliación del producto y herramientas educativas.
+- v1.4.1: ejecución nativa y ampliación funcional del código objeto.
+- Desde v1.4.2 hasta v1.9.1: ampliación del producto y herramientas educativas.
 - Desde v2.0.0: evolución del DSL principal.
 
 ## Prioridades
 
-- Conservar la instalación v1.3.1 hasta verificar la actualización real a v1.4.0.
+- Conservar las publicaciones anteriores y verificar la actualización real desde v1.4.0 hacia v1.4.1.
 - Mantener enlazadas las descargas oficiales y sus verificaciones.
 - Conservar una función estrella visible por versión.
 - Completar primero los contenidos académicos del compilador.

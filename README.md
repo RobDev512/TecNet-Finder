@@ -121,7 +121,7 @@ Comprueba el código de salida de cada comando antes de continuar. Prueba el EXE
 Write-Host "Codigo de salida: $LASTEXITCODE"
 ```
 
-La candidata v1.4.0 (commit `28fde70e0d7cff1b11ea03df5b8ae7368f78ed8d`) se construyó con PyInstaller 6.20.0 e Inno Setup 6.7.3, ambos con salida 0. Conserva el `AppId` y la ruta por usuario. Se validaron 914 pruebas en Windows, ejecución del EXE con PATH restringido sin NASM externo, exportación COFF, Excel y reporte. No se realizó instalación limpia en otro Windows; la actualización real desde v1.3.1 se verificará después de publicar.
+La candidata v1.4.0 (commit `28fde70e0d7cff1b11ea03df5b8ae7368f78ed8d`) se construyó con PyInstaller 6.20.0 e Inno Setup 6.7.3, ambos con salida 0. Conserva el `AppId` y la ruta por usuario. Se validaron 914 pruebas en Windows, ejecución del EXE con PATH restringido sin NASM externo, exportación COFF, Excel y reporte. No se realizó instalación limpia en otro Windows; la actualización real desde v1.3.1 fue verificada después de publicar.
 
 **Instalador de esta edición:** [TecNet.Finder.1.4.0.Setup.exe](https://github.com/RobDev512/TecNet-Finder/releases/download/v1.4.0/TecNet.Finder.1.4.0.Setup.exe) (Windows x64, 57 070 126 bytes). **SHA-256:** `72836DAE6A1BBFD53245A8104B0E4044B0759FBDDDB45CB8713F8871F8DFAA01`.
 
@@ -146,4 +146,4 @@ Los archivos `site/index.html`, `site/tecnet-showcase.css` y `site/tecnet-showca
 
 ## Licencia y documentación
 
-NASM se redistribuye con su aviso de licencia en `_internal/Dependencias/NASM/LICENSE.txt`. Consulta `ROADMAP.md` para la evolución del producto. La siguiente etapa planificada es **v1.4.1 — Components & Setup Update**, con selección de componentes, mantenimiento de instalaciones y opciones de asistencia de IA. Language Lab y Performance Update mantienen las versiones v1.5.0 y v1.5.1. Las evidencias académicas anteriores permanecen separadas de la nueva entrega.
+NASM se redistribuye con su aviso de licencia en `_internal/Dependencias/NASM/LICENSE.txt`. Consulta `ROADMAP.md` para la evolución del producto. La siguiente etapa planificada es **v1.4.1 — Native Execution Update**, con ejecución nativa del código objeto y visualización de sus resultados. Components & Setup Update se traslada a v1.4.2. Language Lab y Performance Update mantienen las versiones v1.5.0 y v1.5.1. Las evidencias académicas anteriores permanecen separadas de la nueva entrega.
